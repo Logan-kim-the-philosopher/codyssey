@@ -1,0 +1,1242 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-26T04:16:38.627Z",
+  "status": "passed",
+  "summary": {
+    "fulfilled": 18,
+    "partial": 0,
+    "missing": 0,
+    "unverified": 0,
+    "excluded": 0,
+    "criteria": {
+      "fulfilled": 52,
+      "partial": 0,
+      "missing": 0,
+      "unverified": 0,
+      "excluded": 0
+    },
+    "requirementsApproved": true
+  },
+  "items": [
+    {
+      "id": "REQ-001",
+      "title": "AWS・서울 리전・비루트 계정 사용",
+      "category": "constraint",
+      "scope": "required",
+      "included": true,
+      "description": "AWS・서울 리전・비루트 계정 사용",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-001-C01",
+          "text": "AWS를 사용하며 실습 리소스를 현재 프로젝트의 지정 리전 ap-southeast-2에 생성한다. 원문의 서울 리전 요구는 사용자가 승인한 환경 제약 예외로 명시한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/environment-exception.md",
+            "evidence/instance.json",
+            "evidence/resources.json"
+          ],
+          "exception": {
+            "userApproved": true,
+            "actualRegion": "ap-southeast-2",
+            "originalRegion": "ap-northeast-2",
+            "note": "새 AWS 경험 프로젝트의 지정 리전 제한으로 시드니에서 수행. 고급 기능 활성화는 유료 전환과 되돌릴 수 없는 변경을 수반하므로 수행하지 않음. 사용자가 이 예외를 완료 기준으로 수용함.",
+            "record": "docs/environment-exception.md"
+          },
+          "evidenceFound": [
+            "docs/environment-exception.md",
+            "evidence/instance.json",
+            "evidence/resources.json"
+          ],
+          "originalText": "AWS를 사용하며 모든 실습 리소스를 ap-northeast-2에 생성한다."
+        },
+        {
+          "id": "REQ-001-C02",
+          "text": "별도로 생성한 IAM 사용자 또는 Role로 콘솔에 접근하고 루트 계정을 사용하지 않는다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/deployment-role.json",
+            "infra/provision.py"
+          ],
+          "evidenceFound": [
+            "evidence/deployment-role.json",
+            "infra/provision.py"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "Amazon Web Service"
+        },
+        {
+          "document": "source",
+          "excerpt": "모든 리소스는 서울 리전(ap-northeast-2)에 생성한다."
+        },
+        {
+          "document": "source",
+          "excerpt": "루트 계정은 사용하지 않으며, 별도로 생성한 IAM 사용자/Role로만 콘솔에 접근한다."
+        }
+      ],
+      "verification": "manual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-002",
+      "title": "프리 티어 범위 준수",
+      "category": "constraint",
+      "scope": "required",
+      "included": true,
+      "description": "프리 티어 범위 준수",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-002-C01",
+          "text": "해당 계정의 프리 티어 적용 범위를 확인하고 그 범위 내에서 실습한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/free-plan.json"
+          ],
+          "evidenceFound": [
+            "evidence/free-plan.json"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "프리 티어 범위 내에서 진행한다."
+        }
+      ],
+      "verification": "manual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-003",
+      "title": "VPC와 인터넷 연결 구성",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "VPC와 인터넷 연결 구성",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-003-C01",
+          "text": "VPC 1개와 Public Subnet 1개를 생성한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/route-table.json",
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt"
+          ],
+          "evidenceFound": [
+            "evidence/route-table.json",
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt"
+          ]
+        },
+        {
+          "id": "REQ-003-C02",
+          "text": "Internet Gateway를 VPC에 연결한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/route-table.json",
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt"
+          ],
+          "evidenceFound": [
+            "evidence/route-table.json",
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt"
+          ]
+        },
+        {
+          "id": "REQ-003-C03",
+          "text": "Public Subnet에 연결된 Route Table에 0.0.0.0/0 → Internet Gateway 경로가 있다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/route-table.json",
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt"
+          ],
+          "evidenceFound": [
+            "evidence/route-table.json",
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt"
+          ]
+        },
+        {
+          "id": "REQ-003-C04",
+          "text": "Subnet의 인스턴스에서 인터넷 아웃바운드 통신에 성공한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/route-table.json",
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt"
+          ],
+          "evidenceFound": [
+            "evidence/route-table.json",
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "VPC 1개를 생성한다.\nPublic Subnet 1개를 생성한다.\nInternet Gateway를 VPC에 연결한다.\nPublic Subnet의 Route Table에 0.0.0.0/0 → Internet Gateway 경로가 존재해야 한다.\nPublic Subnet에 배치된 인스턴스는 인터넷으로 아웃바운드 통신이 가능해야 한다. (예: curl <https://example.com> 성공)"
+        }
+      ],
+      "verification": "runtime",
+      "verificationRequired": true,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-004",
+      "title": "EC2와 웹 서버 배포",
+      "category": "functional",
+      "scope": "required",
+      "included": true,
+      "description": "EC2와 웹 서버 배포",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-004-C01",
+          "text": "Public Subnet에 EC2 인스턴스 1대를 생성한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt",
+            "evidence/readiness-fix.txt"
+          ],
+          "evidenceFound": [
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt",
+            "evidence/readiness-fix.txt"
+          ]
+        },
+        {
+          "id": "REQ-004-C02",
+          "text": "SSH 접속에 성공한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt",
+            "evidence/readiness-fix.txt"
+          ],
+          "evidenceFound": [
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt",
+            "evidence/readiness-fix.txt"
+          ]
+        },
+        {
+          "id": "REQ-004-C03",
+          "text": "웹 서버가 설치되어 실행 중이다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt",
+            "evidence/readiness-fix.txt"
+          ],
+          "evidenceFound": [
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt",
+            "evidence/readiness-fix.txt"
+          ]
+        },
+        {
+          "id": "REQ-004-C04",
+          "text": "인스턴스 내부 curl http://localhost가 HTTP 200을 반환한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt",
+            "evidence/readiness-fix.txt"
+          ],
+          "evidenceFound": [
+            "evidence/instance.json",
+            "evidence/docker-and-network.txt",
+            "evidence/readiness-fix.txt"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "Public Subnet에 EC2 인스턴스 1대를 생성한다.\nSSH로 인스턴스에 접속할 수 있어야 한다.\n웹 서버(Nginx 등)를 설치하고 실행 상태여야 한다.\n인스턴스에서 curl <http://localhost> 요청이 200 응답을 반환해야 한다."
+        }
+      ],
+      "verification": "runtime",
+      "verificationRequired": true,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-005",
+      "title": "보안 그룹 최소 포트와 SSH 소스 제한",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "보안 그룹 최소 포트와 SSH 소스 제한",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-005-C01",
+          "text": "필요한 인바운드 포트만 허용한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/security-group.json"
+          ],
+          "evidenceFound": [
+            "evidence/security-group.json"
+          ]
+        },
+        {
+          "id": "REQ-005-C02",
+          "text": "HTTP 80은 0.0.0.0/0에 허용한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/security-group.json"
+          ],
+          "evidenceFound": [
+            "evidence/security-group.json"
+          ]
+        },
+        {
+          "id": "REQ-005-C03",
+          "text": "SSH 22는 개인 IP 또는 지정 IP 대역에만 허용하고 소스 제한을 유지한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/security-group.json"
+          ],
+          "evidenceFound": [
+            "evidence/security-group.json"
+          ]
+        },
+        {
+          "id": "REQ-005-C04",
+          "text": "0.0.0.0/0 대상 전체 포트 0–65535 허용 규칙이 없다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/security-group.json"
+          ],
+          "evidenceFound": [
+            "evidence/security-group.json"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "Security Group 인바운드는 원칙적으로 필요한 포트만 허용한다.\nHTTP(80)는 0.0.0.0/0에서 접근 가능해야 한다.\nSSH(22)는 학습자 개인 IP(또는 지정된 IP 대역)에서만 접근 가능해야 한다.\n0.0.0.0/0에 대해 전체 포트(0-65535) 허용 규칙은 생성하지 않는다."
+        },
+        {
+          "document": "source",
+          "excerpt": "소스 제한(내 IP)** 을 유지한다."
+        }
+      ],
+      "verification": "static",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-006",
+      "title": "IAM 최소권한 적용",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "IAM 최소권한 적용",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-006-C01",
+          "text": "실습용 IAM 사용자 또는 Role 1개를 사용한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/deployment-policy.json",
+            "evidence/deployment-role.json",
+            "infra/provision.py",
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "evidence/deployment-policy.json",
+            "evidence/deployment-role.json",
+            "infra/provision.py",
+            "docs/design-and-operations.md"
+          ]
+        },
+        {
+          "id": "REQ-006-C02",
+          "text": "권한은 EC2/VPC/Security Group 구성에 필요한 작업 범위로 제한한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/deployment-policy.json",
+            "evidence/deployment-role.json",
+            "infra/provision.py",
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "evidence/deployment-policy.json",
+            "evidence/deployment-role.json",
+            "infra/provision.py",
+            "docs/design-and-operations.md"
+          ]
+        },
+        {
+          "id": "REQ-006-C03",
+          "text": "실습과 무관한 서비스 권한을 부여하지 않는다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/deployment-policy.json",
+            "evidence/deployment-role.json",
+            "infra/provision.py",
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "evidence/deployment-policy.json",
+            "evidence/deployment-role.json",
+            "infra/provision.py",
+            "docs/design-and-operations.md"
+          ]
+        },
+        {
+          "id": "REQ-006-C04",
+          "text": "AdministratorAccess를 부여하지 않는다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/deployment-policy.json",
+            "evidence/deployment-role.json",
+            "infra/provision.py",
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "evidence/deployment-policy.json",
+            "evidence/deployment-role.json",
+            "infra/provision.py",
+            "docs/design-and-operations.md"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "실습에 사용하는 IAM 사용자(또는 Role) 1개를 사용한다.\n해당 IAM 권한은 EC2/VPC/Security Group 구성에 필요한 범위로 제한한다."
+        },
+        {
+          "document": "source",
+          "excerpt": "예: 실습과 무관한 서비스(S3/RDS 등) 권한은 부여하지 않음\n관리자 권한(AdministratorAccess)은 부여하지 않는다."
+        }
+      ],
+      "verification": "static",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-007",
+      "title": "외부 접속 검증과 README 증빙",
+      "category": "delivery",
+      "scope": "required",
+      "included": true,
+      "description": "외부 접속 검증과 README 증빙",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-007-C01",
+          "text": "A: 브라우저 http://<퍼블릭IP> 정상 페이지 또는 B: GET http://<퍼블릭IP>/health의 HTTP 200과 고정 응답 중 하나로 외부 접속을 검증한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "README.md",
+            "evidence/external-http.txt",
+            "evidence/external-browser.jpg",
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "README.md",
+            "evidence/external-http.txt",
+            "evidence/external-browser.jpg",
+            "docs/design-and-operations.md"
+          ]
+        },
+        {
+          "id": "REQ-007-C02",
+          "text": "README.md에 선택 방식 A/B와 접속 URL 또는 IP를 적는다.",
+          "status": "fulfilled",
+          "evidence": [
+            "README.md",
+            "evidence/external-http.txt",
+            "evidence/external-browser.jpg",
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "README.md",
+            "evidence/external-http.txt",
+            "evidence/external-browser.jpg",
+            "docs/design-and-operations.md"
+          ]
+        },
+        {
+          "id": "REQ-007-C03",
+          "text": "실제 접속 결과 스크린샷을 1장 이상 제출한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "README.md",
+            "evidence/external-http.txt",
+            "evidence/external-browser.jpg",
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "README.md",
+            "evidence/external-http.txt",
+            "evidence/external-browser.jpg",
+            "docs/design-and-operations.md"
+          ]
+        },
+        {
+          "id": "REQ-007-C04",
+          "text": "선택한 방식과 이를 위해 구성한 내용을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "README.md",
+            "evidence/external-http.txt",
+            "evidence/external-browser.jpg",
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "README.md",
+            "evidence/external-http.txt",
+            "evidence/external-browser.jpg",
+            "docs/design-and-operations.md"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "제출 최소 규격: 선택한 방식(A/B)과 접속 정보(URL 또는 IP)를 README.md에 기재 + 접속 결과 스크린샷 1장 이상"
+        },
+        {
+          "document": "source",
+          "excerpt": "(A) 브라우저에서 http://<퍼블릭IP>로 접속했을 때 페이지가 정상 표시된다.\n(B) GET http://<퍼블릭IP>/health 호출이 200을 반환하며 고정된 응답(예: “OK”)을 확인할 수 있다."
+        },
+        {
+          "document": "checklist",
+          "excerpt": "외부 접속 검증을 A 또는 B 중 무엇으로 선택했고, 그 선택을 위해 무엇을 어떻게 구성했는지 설명할 수 있는가?"
+        }
+      ],
+      "verification": "runtime",
+      "verificationRequired": true,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-008",
+      "title": "아키텍처 다이어그램 제출",
+      "category": "delivery",
+      "scope": "required",
+      "included": true,
+      "description": "아키텍처 다이어그램 제출",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-008-C01",
+          "text": "docs/architecture.png 또는 docs/architecture.pdf 중 하나를 제출한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/architecture.png"
+          ],
+          "evidenceFound": [
+            "docs/architecture.png"
+          ]
+        },
+        {
+          "id": "REQ-008-C02",
+          "text": "다이어그램 1장에 VPC, Subnet, Internet Gateway, EC2, Security Group과 외부 → 서비스 트래픽 흐름을 표현한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/architecture.png"
+          ],
+          "evidenceFound": [
+            "docs/architecture.png"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "출력/화면: VPC, Subnet, Internet Gateway, EC2, Security Group 구성 요소와 외부 → 서비스 트래픽 흐름이 표현되어 있어야 한다.\n제출 최소 규격: docs/architecture.(png|pdf) 1개"
+        }
+      ],
+      "verification": "visual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-009",
+      "title": "근거 기반 트러블슈팅 보고서",
+      "category": "delivery",
+      "scope": "required",
+      "included": true,
+      "description": "근거 기반 트러블슈팅 보고서",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-009-C01",
+          "text": "docs/troubleshooting.md 또는 docs/troubleshooting.pdf를 제출한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/troubleshooting.md",
+            "evidence/server-deployment.txt",
+            "evidence/server-verification.txt",
+            "evidence/readiness-fix.txt"
+          ],
+          "evidenceFound": [
+            "docs/troubleshooting.md",
+            "evidence/server-deployment.txt",
+            "evidence/server-verification.txt",
+            "evidence/readiness-fix.txt"
+          ]
+        },
+        {
+          "id": "REQ-009-C02",
+          "text": "실제 오류 최소 1건의 증상 → 가설 → 검증 → 조치 → 결과 → 재발방지를 기록한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/troubleshooting.md",
+            "evidence/server-deployment.txt",
+            "evidence/server-verification.txt",
+            "evidence/readiness-fix.txt"
+          ],
+          "evidenceFound": [
+            "docs/troubleshooting.md",
+            "evidence/server-deployment.txt",
+            "evidence/server-verification.txt",
+            "evidence/readiness-fix.txt"
+          ]
+        },
+        {
+          "id": "REQ-009-C03",
+          "text": "로그 또는 실제 증상을 근거로 검증하며 가설 → 검증 순서를 유지한 이유와 근거 활용을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/troubleshooting.md",
+            "evidence/server-deployment.txt",
+            "evidence/server-verification.txt",
+            "evidence/readiness-fix.txt"
+          ],
+          "evidenceFound": [
+            "docs/troubleshooting.md",
+            "evidence/server-deployment.txt",
+            "evidence/server-verification.txt",
+            "evidence/readiness-fix.txt"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "출력/화면: 최소 1건 이상에 대해 증상 → 가설 → 검증 → 조치 → 결과 → 재발방지가 기록되어 있어야 한다.\n제출 최소 규격: docs/troubleshooting.(md|pdf) 1개"
+        },
+        {
+          "document": "source",
+          "excerpt": "통신/권한 오류가 발생하면 로그를 근거로 원인을 분석해 해결합니다."
+        },
+        {
+          "document": "checklist",
+          "excerpt": "트러블슈팅에서 가설 → 검증 순서를 유지한 이유와, 로그/근거를 어떻게 활용했는지 설명할 수 있는가?"
+        }
+      ],
+      "verification": "delivery",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-010",
+      "title": "리소스 추적과 종료 후 정리",
+      "category": "delivery",
+      "scope": "required",
+      "included": true,
+      "description": "리소스 추적과 종료 후 정리",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-010-C01",
+          "text": "생성 시점부터 정리 대상을 추적하고 사용한 기준(태그, 이름 규칙, 체크리스트 등)을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ],
+          "evidenceFound": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ]
+        },
+        {
+          "id": "REQ-010-C02",
+          "text": "docs/cleanup-checklist.md에 EC2 종료, EBS 삭제, Elastic IP 해제, IGW 분리·삭제, VPC 및 관련 Subnet/Route Table 삭제 결과의 근거를 남긴다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ],
+          "evidenceFound": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ]
+        },
+        {
+          "id": "REQ-010-C03",
+          "text": "생성한 NAT Gateway, ELB/ALB, RDS가 있으면 함께 삭제하며 미사용 EBS도 확인한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ],
+          "evidenceFound": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ]
+        },
+        {
+          "id": "REQ-010-C04",
+          "text": "실습 종료 후 생성한 리소스를 모두 종료/삭제하여 과금 위험 항목이 남지 않게 한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ],
+          "evidenceFound": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ]
+        },
+        {
+          "id": "REQ-010-C05",
+          "text": "생성하지 않은 항목은 미생성 근거와 해당 없음으로 구분한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ],
+          "evidenceFound": [
+            "docs/cleanup-checklist.md",
+            "evidence/cleanup-result.json",
+            "evidence/terminated-instance.json",
+            "evidence/remaining-volumes.json",
+            "evidence/remaining-addresses.json",
+            "evidence/remaining-vpcs.json",
+            "evidence/remaining-igws.json"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "제출 최소 규격: docs/cleanup-checklist.md 1개 + (선택) Billing 화면 또는 리소스 목록 스크린샷"
+        },
+        {
+          "document": "source",
+          "excerpt": "최소한 다음 항목은 정리 완료를 확인해야 한다: EC2, EBS(볼륨), Elastic IP, Internet Gateway, VPC"
+        },
+        {
+          "document": "source",
+          "excerpt": "과금 방지를 위해 아래 리소스는 생성 시점부터 “정리 대상”으로 추적한다."
+        },
+        {
+          "document": "source",
+          "excerpt": "EC2 인스턴스 Terminated 확인\nEBS 볼륨(미사용 포함) 삭제 확인\nElastic IP Release 확인(할당했다면)\nInternet Gateway Detach 및 삭제 확인\nVPC 및 Subnet/Route Table 삭제 확인\n(해당 시) NAT Gateway 삭제 확인\n(해당 시) ELB/ALB 삭제 확인\n(해당 시) RDS 삭제 확인"
+        },
+        {
+          "document": "checklist",
+          "excerpt": "실습 리소스를 추적/정리하기 위해 어떤 기준(태그, 이름 규칙, 체크리스트)을 사용했는지 설명할 수 있는가?"
+        }
+      ],
+      "verification": "delivery",
+      "verificationRequired": true,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-011",
+      "title": "네트워크 흐름과 외부 도달 조건 설명",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "네트워크 흐름과 외부 도달 조건 설명",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-011-C01",
+          "text": "VPC, Subnet, Route Table, IGW의 역할을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "docs/architecture.png"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "docs/architecture.png"
+          ]
+        },
+        {
+          "id": "REQ-011-C02",
+          "text": "다이어그램을 기준으로 외부 → IGW → Subnet → EC2 흐름을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "docs/architecture.png"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "docs/architecture.png"
+          ]
+        },
+        {
+          "id": "REQ-011-C03",
+          "text": "기본 경로 0.0.0.0/0 → IGW가 필요한 이유를 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "docs/architecture.png"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "docs/architecture.png"
+          ]
+        },
+        {
+          "id": "REQ-011-C04",
+          "text": "외부 요청 도달에 필요한 라우팅, 퍼블릭 IP, 보안 그룹 설정을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "docs/architecture.png"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "docs/architecture.png"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "VPC, Subnet, Route Table, Internet Gateway가 각각 어떤 역할을 하며 트래픽 흐름이 어떻게 이어지는지 말로 설명할 수 있다."
+        },
+        {
+          "document": "source",
+          "excerpt": "외부 요청이 EC2의 웹 서버까지 도달하기 위해 필요한 설정(라우팅/퍼블릭 IP/보안그룹)을 논리적으로 설명할 수 있다."
+        },
+        {
+          "document": "checklist",
+          "excerpt": "Public Subnet Route Table의 기본 경로(0.0.0.0/0 → IGW)가 필요한 이유를 설명할 수 있는가?"
+        },
+        {
+          "document": "checklist",
+          "excerpt": "외부 → IGW → Subnet → EC2로 이어지는 네트워크 흐름을 다이어그램 기준으로 설명할 수 있는가?"
+        }
+      ],
+      "verification": "manual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-012",
+      "title": "보안 책임과 최소권한 설명",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "보안 책임과 최소권한 설명",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-012-C01",
+          "text": "Security Group과 IAM의 책임 차이와 최소권한의 이유 및 적용 방법을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "evidence/security-group.json"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "evidence/security-group.json"
+          ]
+        },
+        {
+          "id": "REQ-012-C02",
+          "text": "허용/미허용 포트 선정 기준을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "evidence/security-group.json"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "evidence/security-group.json"
+          ]
+        },
+        {
+          "id": "REQ-012-C03",
+          "text": "SSH 또는 DB 포트를 0.0.0.0/0로 개방할 위험과 대안을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "evidence/security-group.json"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "evidence/security-group.json"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "Security Group과 IAM의 역할 차이를 구분할 수 있고, 최소 권한 원칙을 왜/어떻게 적용하는지 설명할 수 있다."
+        },
+        {
+          "document": "checklist",
+          "excerpt": "보안 그룹 규칙을 어떤 기준으로 최소화했는지(허용/미허용 포트) 설명할 수 있는가?"
+        },
+        {
+          "document": "checklist",
+          "excerpt": "SSH(22) 또는 DB 포트를 0.0.0.0/0로 열면 안 되는 이유와 대안을 설명할 수 있는가?"
+        }
+      ],
+      "verification": "manual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-013",
+      "title": "외부 접속 장애 점검 순서 설명",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "외부 접속 장애 점검 순서 설명",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-013-C01",
+          "text": "외부 접속 장애 시 라우팅 → SG → 퍼블릭 IP/DNS → 서버 프로세스/로그 점검 순서를 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "checklist",
+          "excerpt": "외부 접속이 안 될 때, 어떤 순서로 라우팅 → SG → 퍼블릭 IP/DNS → 서버 프로세스/로그를 점검하는지 설명할 수 있는가?"
+        }
+      ],
+      "verification": "manual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-014",
+      "title": "IAM 권한 부족 해결 전략 설명",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "IAM 권한 부족 해결 전략 설명",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-014-C01",
+          "text": "IAM 작업 실패 시 권한을 무작정 확대하지 않고 필요한 최소 범위를 찾는 방법을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "checklist",
+          "excerpt": "IAM 권한이 부족해 작업이 실패했다면, 권한을 무작정 올리지 않고 어떤 방식으로 필요한 최소 범위를 찾아갈지 설명할 수 있는가?"
+        }
+      ],
+      "verification": "manual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-015",
+      "title": "인스턴스 확장 시 병목과 구성 설명",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "인스턴스 확장 시 병목과 구성 설명",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-015-C01",
+          "text": "인스턴스를 2대로 확장하는 가정에서 현재 구조의 병목과 ALB 등 추가 구성요소를 설명한다. 실제 확장 리소스 생성은 요구하지 않는다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "checklist",
+          "excerpt": "트래픽이 늘어 인스턴스를 2대로 늘려야 한다면, 현재 구조에서 무엇이 병목이며 어떤 구성요소(ALB 등)를 추가할지 설명할 수 있는가?"
+        }
+      ],
+      "verification": "manual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-016",
+      "title": "과금 원인 추적과 정리 순서 설명",
+      "category": "technical",
+      "scope": "required",
+      "included": true,
+      "description": "과금 원인 추적과 정리 순서 설명",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-016-C01",
+          "text": "대표적인 클라우드 과금 요인을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "docs/cleanup-checklist.md"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "docs/cleanup-checklist.md"
+          ]
+        },
+        {
+          "id": "REQ-016-C02",
+          "text": "안전한 리소스 정리 순서와 이유를 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "docs/cleanup-checklist.md"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "docs/cleanup-checklist.md"
+          ]
+        },
+        {
+          "id": "REQ-016-C03",
+          "text": "예상 밖 Billing 비용 발생 시 먼저 의심할 리소스와 추적·정리 방법을 설명한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "docs/design-and-operations.md",
+            "docs/cleanup-checklist.md"
+          ],
+          "evidenceFound": [
+            "docs/design-and-operations.md",
+            "docs/cleanup-checklist.md"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "클라우드 과금이 발생하는 대표 요인을 알고, 실습 리소스를 안전하게 정리하는 순서와 이유를 설명할 수 있다."
+        },
+        {
+          "document": "checklist",
+          "excerpt": "Billing에 예상치 못한 비용이 찍혔다면, 어떤 리소스부터 의심하고 어떻게 추적/정리할지 설명할 수 있는가?"
+        }
+      ],
+      "verification": "manual",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-017",
+      "title": "HTTPS 적용",
+      "category": "bonus",
+      "scope": "optional",
+      "included": true,
+      "description": "HTTPS 적용",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-017-C01",
+          "text": "무료 서브도메인 또는 보유/구매 도메인을 연결한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "infra/Caddyfile",
+            "evidence/external-https.txt",
+            "evidence/https-browser.jpg",
+            "evidence/docker-and-network.txt"
+          ],
+          "evidenceFound": [
+            "infra/Caddyfile",
+            "evidence/external-https.txt",
+            "evidence/https-browser.jpg",
+            "evidence/docker-and-network.txt"
+          ]
+        },
+        {
+          "id": "REQ-017-C02",
+          "text": "Let’s Encrypt 등의 인증서를 적용하여 HTTPS 접속을 제공한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "infra/Caddyfile",
+            "evidence/external-https.txt",
+            "evidence/https-browser.jpg",
+            "evidence/docker-and-network.txt"
+          ],
+          "evidenceFound": [
+            "infra/Caddyfile",
+            "evidence/external-https.txt",
+            "evidence/https-browser.jpg",
+            "evidence/docker-and-network.txt"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "무료 서브도메인(또는 보유/구매 도메인)을 연결하고, Let’s Encrypt 등으로 HTTPS 인증서를 적용한다."
+        }
+      ],
+      "verification": "runtime",
+      "verificationRequired": false,
+      "status": "fulfilled"
+    },
+    {
+      "id": "REQ-018",
+      "title": "Docker 웹 서비스 배포",
+      "category": "bonus",
+      "scope": "optional",
+      "included": true,
+      "description": "Docker 웹 서비스 배포",
+      "acceptanceCriteria": [
+        {
+          "id": "REQ-018-C01",
+          "text": "EC2 내부에 Docker를 설치하고 선택한 이미지로 웹 서비스를 컨테이너에서 실행한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "README.md",
+            "evidence/docker-and-network.txt",
+            "evidence/recheck/cloudshell-docker-health.jpg",
+            "evidence/external-browser.jpg"
+          ],
+          "evidenceFound": [
+            "README.md",
+            "evidence/docker-and-network.txt",
+            "evidence/recheck/cloudshell-docker-health.jpg",
+            "evidence/external-browser.jpg"
+          ]
+        },
+        {
+          "id": "REQ-018-C02",
+          "text": "인스턴스 내부 curl http://localhost 정상 응답과 외부 HTTP 페이지 또는 /health 정상 응답을 검증한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "README.md",
+            "evidence/docker-and-network.txt",
+            "evidence/recheck/cloudshell-docker-health.jpg",
+            "evidence/external-browser.jpg"
+          ],
+          "evidenceFound": [
+            "README.md",
+            "evidence/docker-and-network.txt",
+            "evidence/recheck/cloudshell-docker-health.jpg",
+            "evidence/external-browser.jpg"
+          ]
+        },
+        {
+          "id": "REQ-018-C03",
+          "text": "README.md에 컨테이너 이미지명, 실행 방식, 포트 매핑을 기록한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "README.md",
+            "evidence/docker-and-network.txt",
+            "evidence/recheck/cloudshell-docker-health.jpg",
+            "evidence/external-browser.jpg"
+          ],
+          "evidenceFound": [
+            "README.md",
+            "evidence/docker-and-network.txt",
+            "evidence/recheck/cloudshell-docker-health.jpg",
+            "evidence/external-browser.jpg"
+          ]
+        },
+        {
+          "id": "REQ-018-C04",
+          "text": "docker ps의 Up 상태와 외부 접속 결과 스크린샷을 합계 2장 이상 제출한다.",
+          "status": "fulfilled",
+          "evidence": [
+            "evidence/recheck/cloudshell-docker-health.jpg",
+            "evidence/recheck/https-browser.jpg",
+            "docs/evidence-provenance.md"
+          ],
+          "evidenceFound": [
+            "evidence/recheck/cloudshell-docker-health.jpg",
+            "evidence/recheck/https-browser.jpg",
+            "docs/evidence-provenance.md"
+          ]
+        }
+      ],
+      "sourceRefs": [
+        {
+          "document": "source",
+          "excerpt": "EC2 인스턴스 내부에 Docker를 설치하고, 컨테이너로 웹 서비스를 실행한다."
+        },
+        {
+          "document": "source",
+          "excerpt": "필수) 인스턴스 내부에서 curl <http://localhost가> 정상 응답(예: 200)을 반환\n(필수) 외부에서 http://<퍼블릭IP> 접속 또는 GET /health 호출 중 1개로 정상 응답 확인"
+        },
+        {
+          "document": "source",
+          "excerpt": "실행한 컨테이너 이미지명과 실행 방식\n포트 매핑 정보\n검증 결과 스크린샷 2장 이상\ndocker ps (컨테이너 Up 상태)\n외부 접속 결과(브라우저 화면 또는 /health 호출 결과)"
+        }
+      ],
+      "verification": "runtime",
+      "verificationRequired": true,
+      "status": "fulfilled"
+    }
+  ]
+}

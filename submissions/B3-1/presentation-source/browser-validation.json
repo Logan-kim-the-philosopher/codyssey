@@ -1,0 +1,658 @@
+{
+  "status": "passed",
+  "slides": 19,
+  "codeTabs": 23,
+  "blocks": 79,
+  "audit": [
+    {
+      "code": false,
+      "images": [],
+      "overflow": false,
+      "slide": "#1",
+      "title": "웹사이트를 인터넷에 올려 누구나 쓰게 하기"
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "evidence/cloudshell-route-table.jpg"
+        }
+      ],
+      "overflow": false,
+      "slide": "#2",
+      "title": "VPC·Subnet·IGW·기본 경로를 실제로 구성했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "36"
+            },
+            {
+              "correct": true,
+              "range": "37"
+            },
+            {
+              "correct": true,
+              "range": "38"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "39-40"
+            },
+            {
+              "correct": true,
+              "range": "41"
+            },
+            {
+              "correct": true,
+              "range": "42"
+            },
+            {
+              "correct": true,
+              "range": "43"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "evidence/cloudshell-docker-health.jpg"
+        }
+      ],
+      "overflow": false,
+      "slide": "#3",
+      "title": "SSH 접속 뒤 Docker 웹 서버의 응답을 확인했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "31-33"
+            },
+            {
+              "correct": true,
+              "range": "34-35"
+            },
+            {
+              "correct": true,
+              "range": "47"
+            },
+            {
+              "correct": true,
+              "range": "48-49"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "1-3"
+            },
+            {
+              "correct": true,
+              "range": "4"
+            },
+            {
+              "correct": true,
+              "range": "5"
+            },
+            {
+              "correct": true,
+              "range": "6-7"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "1-4"
+            },
+            {
+              "correct": true,
+              "range": "5-7"
+            },
+            {
+              "correct": true,
+              "range": "8-9"
+            },
+            {
+              "correct": true,
+              "range": "10-11"
+            },
+            {
+              "correct": true,
+              "range": "12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "evidence/cloudshell-security-group.jpg"
+        }
+      ],
+      "overflow": false,
+      "slide": "#4",
+      "title": "웹 포트만 공개하고 SSH는 관리자 IP로 제한했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "26-27"
+            },
+            {
+              "correct": true,
+              "range": "28-30"
+            },
+            {
+              "correct": true,
+              "range": "44"
+            },
+            {
+              "correct": true,
+              "range": "45-46"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "evidence/cloudshell-external-https.jpg"
+        }
+      ],
+      "overflow": false,
+      "slide": "#5",
+      "title": "외부 GET /health에서 200과 고정 본문 OK를 확인했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "6-10"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "4-5"
+            },
+            {
+              "correct": true,
+              "range": "6-10"
+            },
+            {
+              "correct": true,
+              "range": "11-12"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "4"
+            },
+            {
+              "correct": true,
+              "range": "5"
+            },
+            {
+              "correct": true,
+              "range": "6"
+            },
+            {
+              "correct": true,
+              "range": "7-9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "evidence/cloudshell-cleanup.jpg"
+        }
+      ],
+      "overflow": false,
+      "slide": "#6",
+      "title": "정리 결과는 종료 상태와 잔여 자원으로 확인했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "18-22"
+            },
+            {
+              "correct": true,
+              "range": "23-27"
+            },
+            {
+              "correct": true,
+              "range": "28-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": false,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-006.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#7",
+      "title": "인터넷 요청은 경로·허용 규칙·프로세스가 함께 맞아야 한다"
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-007.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#8",
+      "title": "포트는 공개 목적과 관리 목적을 나눠 선정했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "44"
+            },
+            {
+              "correct": true,
+              "range": "45-46"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-008.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#9",
+      "title": "B 방식을 고정 응답·포트 연결·브라우저 검사로 구현했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "1-5"
+            },
+            {
+              "correct": true,
+              "range": "6-10"
+            },
+            {
+              "correct": true,
+              "range": "11-12"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "8-9"
+            },
+            {
+              "correct": true,
+              "range": "10-11"
+            },
+            {
+              "correct": true,
+              "range": "12"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "1-3"
+            },
+            {
+              "correct": true,
+              "range": "4-5"
+            },
+            {
+              "correct": true,
+              "range": "6-10"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "23-27"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "1-2"
+            },
+            {
+              "correct": true,
+              "range": "3"
+            },
+            {
+              "correct": true,
+              "range": "4-6"
+            },
+            {
+              "correct": true,
+              "range": "7"
+            },
+            {
+              "correct": true,
+              "range": "8"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "9"
+            },
+            {
+              "correct": true,
+              "range": "10"
+            },
+            {
+              "correct": true,
+              "range": "11-12"
+            },
+            {
+              "correct": true,
+              "range": "13-16"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-009.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#10",
+      "title": "이름·태그·생성 ID를 함께 남겨 정리 대상을 고정했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "1"
+            },
+            {
+              "correct": true,
+              "range": "5-7"
+            },
+            {
+              "correct": true,
+              "range": "19"
+            },
+            {
+              "correct": true,
+              "range": "20-23"
+            },
+            {
+              "correct": true,
+              "range": "24-25"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "1-6"
+            },
+            {
+              "correct": true,
+              "range": "14-17"
+            },
+            {
+              "correct": true,
+              "range": "18-22"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-010.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#11",
+      "title": "0.0.0.0/0은 VPC 밖 목적지를 IGW로 보내는 기본 경로다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "41"
+            },
+            {
+              "correct": true,
+              "range": "42"
+            },
+            {
+              "correct": true,
+              "range": "43"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-011.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#12",
+      "title": "SG는 트래픽을, IAM은 AWS API 작업을 제어한다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "45-46"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "8-20"
+            },
+            {
+              "correct": true,
+              "range": "21-33"
+            },
+            {
+              "correct": true,
+              "range": "34-45"
+            },
+            {
+              "correct": true,
+              "range": "46-52"
+            },
+            {
+              "correct": true,
+              "range": "53-57"
+            },
+            {
+              "correct": true,
+              "range": "58-64"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": false,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-012.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#13",
+      "title": "관리·DB 포트의 전체 공개는 공격 가능한 범위를 넓힌다"
+    },
+    {
+      "code": true,
+      "images": [
+        {
+          "loaded": true,
+          "src": "evidence/cloudshell-docker-health.jpg"
+        }
+      ],
+      "overflow": false,
+      "slide": "#14",
+      "title": "가설과 맞는 로그를 확인한 뒤 필요한 부분만 수정했다",
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "correct": true,
+              "range": "5-7"
+            },
+            {
+              "correct": true,
+              "range": "13-15"
+            },
+            {
+              "correct": true,
+              "range": "16-17"
+            },
+            {
+              "correct": true,
+              "range": "18-19"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": false,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-014.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#15",
+      "title": "라우팅부터 프로세스까지 경계를 좁혀 점검한다"
+    },
+    {
+      "code": false,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-015.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#16",
+      "title": "권한 오류는 액션·자원·조건과 권한 상한부터 확인한다"
+    },
+    {
+      "code": false,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-016.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#17",
+      "title": "2대로 늘릴 때는 요청 분배와 상태 관리도 함께 바꾼다"
+    },
+    {
+      "code": false,
+      "images": [
+        {
+          "loaded": true,
+          "src": "images/evq-017.png"
+        }
+      ],
+      "overflow": false,
+      "slide": "#18",
+      "title": "비용은 서비스·리전에서 자원 ID까지 내려가 추적한다"
+    },
+    {
+      "code": false,
+      "images": [],
+      "overflow": false,
+      "slide": "#19",
+      "title": "감사합니다"
+    }
+  ],
+  "keyboard": true,
+  "questionContextDialog": true,
+  "imagePopup": true,
+  "noAnnexDependency": true,
+  "initialClickAuditBlocks": 78,
+  "finalExportKeyboardAuditBlocks": 79
+}

@@ -1,0 +1,323 @@
+{
+  "status": "passed",
+  "scope": "exported main deck",
+  "checks": 79,
+  "results": [
+    {
+      "expected": "36",
+      "selected": "36"
+    },
+    {
+      "expected": "37",
+      "selected": "37"
+    },
+    {
+      "expected": "38",
+      "selected": "38"
+    },
+    {
+      "expected": "39-40",
+      "selected": "39-40"
+    },
+    {
+      "expected": "41",
+      "selected": "41"
+    },
+    {
+      "expected": "42",
+      "selected": "42"
+    },
+    {
+      "expected": "43",
+      "selected": "43"
+    },
+    {
+      "expected": "31-33",
+      "selected": "31-33"
+    },
+    {
+      "expected": "34-35",
+      "selected": "34-35"
+    },
+    {
+      "expected": "47",
+      "selected": "47"
+    },
+    {
+      "expected": "48-49",
+      "selected": "48-49"
+    },
+    {
+      "expected": "1-3",
+      "selected": "1-3"
+    },
+    {
+      "expected": "4",
+      "selected": "4"
+    },
+    {
+      "expected": "5",
+      "selected": "5"
+    },
+    {
+      "expected": "6-7",
+      "selected": "6-7"
+    },
+    {
+      "expected": "1-4",
+      "selected": "1-4"
+    },
+    {
+      "expected": "5-7",
+      "selected": "5-7"
+    },
+    {
+      "expected": "8-9",
+      "selected": "8-9"
+    },
+    {
+      "expected": "10-11",
+      "selected": "10-11"
+    },
+    {
+      "expected": "12",
+      "selected": "12"
+    },
+    {
+      "expected": "26-27",
+      "selected": "26-27"
+    },
+    {
+      "expected": "28-30",
+      "selected": "28-30"
+    },
+    {
+      "expected": "44",
+      "selected": "44"
+    },
+    {
+      "expected": "45-46",
+      "selected": "45-46"
+    },
+    {
+      "expected": "6-10",
+      "selected": "6-10"
+    },
+    {
+      "expected": "4-5",
+      "selected": "4-5"
+    },
+    {
+      "expected": "6-10",
+      "selected": "6-10"
+    },
+    {
+      "expected": "11-12",
+      "selected": "11-12"
+    },
+    {
+      "expected": "4",
+      "selected": "4"
+    },
+    {
+      "expected": "5",
+      "selected": "5"
+    },
+    {
+      "expected": "6",
+      "selected": "6"
+    },
+    {
+      "expected": "7-9",
+      "selected": "7-9"
+    },
+    {
+      "expected": "18-22",
+      "selected": "18-22"
+    },
+    {
+      "expected": "23-27",
+      "selected": "23-27"
+    },
+    {
+      "expected": "28-31",
+      "selected": "28-31"
+    },
+    {
+      "expected": "44",
+      "selected": "44"
+    },
+    {
+      "expected": "45-46",
+      "selected": "45-46"
+    },
+    {
+      "expected": "1-5",
+      "selected": "1-5"
+    },
+    {
+      "expected": "6-10",
+      "selected": "6-10"
+    },
+    {
+      "expected": "11-12",
+      "selected": "11-12"
+    },
+    {
+      "expected": "8-9",
+      "selected": "8-9"
+    },
+    {
+      "expected": "10-11",
+      "selected": "10-11"
+    },
+    {
+      "expected": "12",
+      "selected": "12"
+    },
+    {
+      "expected": "1-3",
+      "selected": "1-3"
+    },
+    {
+      "expected": "4-5",
+      "selected": "4-5"
+    },
+    {
+      "expected": "6-10",
+      "selected": "6-10"
+    },
+    {
+      "expected": "23-27",
+      "selected": "23-27"
+    },
+    {
+      "expected": "1-2",
+      "selected": "1-2"
+    },
+    {
+      "expected": "3",
+      "selected": "3"
+    },
+    {
+      "expected": "4-6",
+      "selected": "4-6"
+    },
+    {
+      "expected": "7",
+      "selected": "7"
+    },
+    {
+      "expected": "8",
+      "selected": "8"
+    },
+    {
+      "expected": "9",
+      "selected": "9"
+    },
+    {
+      "expected": "10",
+      "selected": "10"
+    },
+    {
+      "expected": "11-12",
+      "selected": "11-12"
+    },
+    {
+      "expected": "13-16",
+      "selected": "13-16"
+    },
+    {
+      "expected": "1",
+      "selected": "1"
+    },
+    {
+      "expected": "5-7",
+      "selected": "5-7"
+    },
+    {
+      "expected": "19",
+      "selected": "19"
+    },
+    {
+      "expected": "20-23",
+      "selected": "20-23"
+    },
+    {
+      "expected": "24-25",
+      "selected": "24-25"
+    },
+    {
+      "expected": "1-6",
+      "selected": "1-6"
+    },
+    {
+      "expected": "14-17",
+      "selected": "14-17"
+    },
+    {
+      "expected": "18-22",
+      "selected": "18-22"
+    },
+    {
+      "expected": "39-40",
+      "selected": "39-40"
+    },
+    {
+      "expected": "41",
+      "selected": "41"
+    },
+    {
+      "expected": "42",
+      "selected": "42"
+    },
+    {
+      "expected": "43",
+      "selected": "43"
+    },
+    {
+      "expected": "45-46",
+      "selected": "45-46"
+    },
+    {
+      "expected": "8-20",
+      "selected": "8-20"
+    },
+    {
+      "expected": "21-33",
+      "selected": "21-33"
+    },
+    {
+      "expected": "34-45",
+      "selected": "34-45"
+    },
+    {
+      "expected": "46-52",
+      "selected": "46-52"
+    },
+    {
+      "expected": "53-57",
+      "selected": "53-57"
+    },
+    {
+      "expected": "58-64",
+      "selected": "58-64"
+    },
+    {
+      "expected": "5-7",
+      "selected": "5-7"
+    },
+    {
+      "expected": "13-15",
+      "selected": "13-15"
+    },
+    {
+      "expected": "16-17",
+      "selected": "16-17"
+    },
+    {
+      "expected": "18-19",
+      "selected": "18-19"
+    }
+  ]
+}

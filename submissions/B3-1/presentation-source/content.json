@@ -1,0 +1,2302 @@
+{
+  "version": 2,
+  "status": "complete",
+  "title": "B3-1 · 웹사이트를 인터넷에 올려 누구나 쓰게 하기",
+  "evaluationSource": "assignment/checklist.md",
+  "evaluationQuestionIds": [
+    "EVQ-001",
+    "EVQ-002",
+    "EVQ-003",
+    "EVQ-004",
+    "EVQ-005",
+    "EVQ-006",
+    "EVQ-007",
+    "EVQ-008",
+    "EVQ-009",
+    "EVQ-010",
+    "EVQ-011",
+    "EVQ-012",
+    "EVQ-013",
+    "EVQ-014",
+    "EVQ-015",
+    "EVQ-016",
+    "EVQ-017"
+  ],
+  "codeSources": [
+    {
+      "id": "vpc",
+      "file": "infra/provision.py",
+      "regions": [
+        {
+          "lineStart": 36,
+          "lineEnd": 36
+        },
+        {
+          "lineStart": 37,
+          "lineEnd": 37
+        },
+        {
+          "lineStart": 38,
+          "lineEnd": 38
+        }
+      ],
+      "learning": {
+        "purpose": "실습용 VPC 안에 한 개의 Subnet을 만들고 생성 ID를 기록한다.",
+        "codeBlocks": [
+          {
+            "lines": "36",
+            "details": [
+              "vpc = aws(...)는 AWS CLI 호출 결과에서 Vpc 객체의 VpcId를 꺼내 변수에 저장한다. 대괄호의 문자열 키는 반환 JSON을 변환한 Python 딕셔너리에서 해당 값을 찾는다.",
+              "create-vpc의 --cidr-block 10.31.0.0/16은 VPC의 사설 IPv4 주소 범위다. /16은 앞의 16비트를 네트워크 부분으로 고정한다.",
+              "save('vpc', vpc)는 생성 ID를 자원 기록에 남기고, tag(vpc)는 같은 ID에 실습 식별 태그를 붙인다. 세미콜론으로 구분한 세 문장은 왼쪽부터 실행된다."
+            ],
+            "title": "VPC 생성 ID 기록"
+          },
+          {
+            "lines": "37",
+            "details": [
+              "modify-vpc-attribute는 방금 만든 vpc를 --vpc-id로 지정한다. --enable-dns-hostnames Value=true는 이 VPC에서 DNS 호스트 이름 사용을 활성화한다."
+            ],
+            "title": "VPC DNS 호스트 이름 활성화"
+          },
+          {
+            "lines": "38",
+            "details": [
+              "create-subnet은 --vpc-id vpc 안에 10.31.1.0/24 주소 범위를 만든다. /24 범위는 VPC의 /16 범위에 포함된다.",
+              "['Subnet']['SubnetId']에서 생성된 Subnet ID를 읽어 subnet에 저장한다. save와 tag는 이후 라우팅 연결과 정리에 쓸 식별자를 보존한다.",
+              "Subnet 생성 자체가 인터넷 공개를 완성하지 않는다. 이 Subnet에 IGW 경로와 공용 IP, 보안 허용을 이어서 구성해야 한다."
+            ],
+            "title": "VPC 안에 Subnet 생성"
+          }
+        ]
+      }
+    },
+    {
+      "id": "route",
+      "file": "infra/provision.py",
+      "regions": [
+        {
+          "lineStart": 39,
+          "lineEnd": 40
+        },
+        {
+          "lineStart": 41,
+          "lineEnd": 41
+        },
+        {
+          "lineStart": 42,
+          "lineEnd": 42
+        },
+        {
+          "lineStart": 43,
+          "lineEnd": 43
+        }
+      ],
+      "learning": {
+        "purpose": "실습 Subnet의 인터넷 목적지 트래픽을 VPC에 붙인 IGW로 전달한다.",
+        "codeBlocks": [
+          {
+            "lines": "39-40",
+            "details": [
+              "create-internet-gateway 결과의 InternetGatewayId를 igw에 저장하고 기록·태그를 남긴다. IGW는 VPC와 인터넷 사이의 통신에 사용하는 게이트웨이다.",
+              "attach-internet-gateway는 --vpc-id vpc와 --internet-gateway-id igw를 함께 받아 두 자원을 연결한다. IGW를 생성하기만 하면 VPC와 연결되지 않는다."
+            ],
+            "title": "IGW 생성과 VPC 연결"
+          },
+          {
+            "lines": "41",
+            "details": [
+              "create-route-table은 vpc 전용 라우팅 테이블을 만든다. RouteTableId를 route에 저장해 이후 경로 생성과 Subnet 연결에 같은 테이블을 지정한다."
+            ],
+            "title": "라우팅 테이블 생성"
+          },
+          {
+            "lines": "42",
+            "details": [
+              "create-route의 --route-table-id route는 추가할 경로가 속한 테이블을 정한다.",
+              "--destination-cidr-block 0.0.0.0/0은 모든 IPv4 목적지에 해당하는 기본 경로다. 더 구체적인 VPC 내부 경로가 있으면 그 경로가 먼저 선택된다.",
+              "--gateway-id igw는 기본 경로의 다음 목적지를 방금 VPC에 연결한 IGW로 지정한다."
+            ],
+            "title": "인터넷 기본 경로 추가"
+          },
+          {
+            "lines": "43",
+            "details": [
+              "associate-route-table은 route를 subnet에 명시적으로 연결해 Subnet에서 이 경로 표를 사용하게 한다.",
+              "반환값 AssociationId는 테이블 ID와 다른 연결 식별자다. save('routeAssociation', ...)로 별도 기록해 정리 때 연결부터 해제할 수 있게 한다."
+            ],
+            "title": "Subnet에 테이블 연결"
+          }
+        ]
+      }
+    },
+    {
+      "id": "instance",
+      "file": "infra/provision.py",
+      "regions": [
+        {
+          "lineStart": 31,
+          "lineEnd": 33
+        },
+        {
+          "lineStart": 34,
+          "lineEnd": 35
+        },
+        {
+          "lineStart": 47,
+          "lineEnd": 47
+        },
+        {
+          "lineStart": 48,
+          "lineEnd": 49
+        }
+      ],
+      "learning": {
+        "purpose": "SSH 키와 네트워크·스토리지 조건을 지정해 실습 EC2 한 대를 생성한다.",
+        "codeBlocks": [
+          {
+            "lines": "31-33",
+            "details": [
+              "Path('/private/tmp/codyssey-b3-1-key')는 로컬 SSH 개인 키 경로를 key에 저장한다. pathlib의 Path는 파일 존재 확인과 경로 조합을 제공한다.",
+              "if not key.exists()는 키 파일이 없을 때만 ssh-keygen을 실행한다. -t ed25519는 키 종류, -N ''는 빈 암호문, -f str(key)는 저장 위치다.",
+              "subprocess.run(..., check=True)는 인수를 목록으로 전달해 외부 명령을 실행하고, 실패한 종료 코드를 예외로 처리한다."
+            ],
+            "title": "로컬 SSH 키 준비"
+          },
+          {
+            "lines": "34-35",
+            "details": [
+              "import-key-pair는 codyssey-b3-1 이름으로 공개 키만 AWS에 등록한다. fileb://와 key 경로 뒤의 .pub가 로컬 공개 키 파일을 지정하며 개인 키는 전송하지 않는다.",
+              "--tag-specifications는 키 페어에 Assignment=B3-1 태그를 붙인다. save('keyPair', ...)는 정리할 키 페어 이름을 기록한다."
+            ],
+            "title": "공개 키 등록과 이름 기록"
+          },
+          {
+            "lines": "47",
+            "details": [
+              "run-instances는 지정한 AMI ami-083a7457bdb2d0548에서 t3.micro 한 대(--count 1)를 시작한다. --key-name은 등록한 SSH 키 페어를 선택한다.",
+              "--network-interfaces에 json.dumps로 목록·딕셔너리를 JSON 문자열로 전달한다. DeviceIndex 0은 기본 인터페이스, SubnetId는 실습 Subnet, Groups는 실습 SG다. AssociatePublicIpAddress=True로 공용 IPv4를 배정한다.",
+              "--block-device-mappings는 /dev/xvda에 8 GiB gp3 EBS를 만든다. Encrypted=True는 암호화, DeleteOnTermination=True는 인스턴스 종료 시 이 볼륨을 삭제하는 설정이다.",
+              "HttpTokens=required는 메타데이터 접근에 IMDSv2 토큰을 요구한다. HttpPutResponseHopLimit=1은 토큰 응답의 홉 제한이다. CpuCredits=standard는 버스터블 CPU의 초과 크레딧 과금을 방지하는 모드다.",
+              "--user-data의 file:// 경로는 bootstrap.sh를 초기화 스크립트로 전달한다. 인스턴스와 볼륨에 실습 태그를 지정하고, ['Instances'][0]['InstanceId']에서 첫 인스턴스 ID를 추출한다."
+            ],
+            "title": "단일 EC2와 안전한 기본 설정"
+          },
+          {
+            "lines": "48-49",
+            "details": [
+              "save('instance', instance)는 종료 때 사용할 ID를 남긴다. print는 생성 완료를 알리면서 준비 상태 확인과 웹 배포가 별도로 필요하다고 안내한다."
+            ],
+            "title": "인스턴스 ID 보존"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bootstrap",
+      "file": "infra/bootstrap.sh",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 3
+        },
+        {
+          "lineStart": 4,
+          "lineEnd": 4
+        },
+        {
+          "lineStart": 5,
+          "lineEnd": 5
+        },
+        {
+          "lineStart": 6,
+          "lineEnd": 7
+        }
+      ],
+      "learning": {
+        "purpose": "Amazon Linux 부팅 시 Docker를 실행하고 웹 파일을 복사할 디렉터리를 만든다.",
+        "codeBlocks": [
+          {
+            "lines": "1-3",
+            "details": [
+              "#!/bin/bash는 스크립트 실행에 Bash를 사용하도록 지정한다. set -euo pipefail은 명령 실패(-e), 미정의 변수(-u), 파이프라인 내부 실패(pipefail)를 성공으로 넘기지 않도록 한다.",
+              "#으로 시작한 주석은 실행되지 않는다. 대상 OS가 Amazon Linux 2023이며 자격 증명과 개인 키를 포함하지 않는다고 기록했다."
+            ],
+            "title": "Bash 실패 처리"
+          },
+          {
+            "lines": "4",
+            "details": [
+              "dnf install -y docker는 OS 패키지 관리자로 Docker를 설치한다. -y는 설치 확인에 자동으로 동의해 부팅 중 비대화식 실행을 가능하게 한다."
+            ],
+            "title": "Docker 패키지 설치"
+          },
+          {
+            "lines": "5",
+            "details": [
+              "systemctl enable --now docker는 Docker 서비스를 다음 부팅에도 시작하도록 등록하고 --now로 지금 실행한다."
+            ],
+            "title": "Docker 서비스 자동 시작"
+          },
+          {
+            "lines": "6-7",
+            "details": [
+              "install -d -m 755 /opt/b3-1/web은 디렉터리를 만들고 소유자 읽기·쓰기·실행, 나머지 사용자 읽기·실행 권한을 적용한다.",
+              "마지막 주석은 cloud-init 완료 뒤 SSH로 사이트 파일을 복사한다는 배포 순서를 기록한다. 이 스크립트는 웹 파일 자체를 내려받지 않는다."
+            ],
+            "title": "웹 파일 경로 준비"
+          }
+        ]
+      }
+    },
+    {
+      "id": "health",
+      "file": "web/nginx.conf",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 5
+        },
+        {
+          "lineStart": 6,
+          "lineEnd": 10
+        },
+        {
+          "lineStart": 11,
+          "lineEnd": 12
+        }
+      ],
+      "learning": {
+        "purpose": "80 포트에서 웹 파일을 제공하고 /health 요청에 고정 200 응답을 반환한다.",
+        "codeBlocks": [
+          {
+            "lines": "1-5",
+            "details": [
+              "server { ... }는 하나의 Nginx HTTP 서버 설정을 묶는다. listen 80은 컨테이너의 TCP 80 포트에서 요청을 받는다.",
+              "server_name _는 호스트 이름 자리의 관례적 값을 지정한다. 이름 자체가 모든 도메인과 일치하는 와일드카드는 아니며, 이 구성의 기본 서버가 요청을 처리한다.",
+              "root /usr/share/nginx/html은 URL 경로에 대응할 정적 파일의 기준 디렉터리다. add_header의 X-Content-Type-Options nosniff always는 오류 응답에도 콘텐츠 유형 추측 방지 헤더를 붙인다."
+            ],
+            "title": "HTTP 서버와 정적 파일 루트"
+          },
+          {
+            "lines": "6-10",
+            "details": [
+              "location = /health는 등호로 /health 경로의 정확한 일치를 지정한다. 일반 정적 파일 검색보다 이 고정 응답 설정이 적용된다.",
+              "default_type text/plain은 응답 본문 형식을 평문으로 설정한다. Cache-Control no-store는 health 결과를 캐시에 저장하지 않도록 요청한다.",
+              "return 200 \"OK\\n\"은 상태 코드 200과 줄바꿈을 포함한 OK 문자열을 즉시 반환한다. 애플리케이션이나 데이터베이스 상태까지 검사하는 동작은 없다."
+            ],
+            "title": "정확한 /health 고정 응답"
+          },
+          {
+            "lines": "11-12",
+            "details": [
+              "location /의 try_files는 먼저 $uri 파일, 다음 $uri/ 디렉터리를 찾는다. 둘 다 없으면 =404로 찾을 수 없음 응답을 반환한다.",
+              "닫는 중괄호는 location과 server의 설정 범위를 끝낸다. 사이트 파일과 health 응답은 같은 80 포트에서 제공된다."
+            ],
+            "title": "정적 파일 탐색과 404"
+          }
+        ]
+      }
+    },
+    {
+      "id": "security",
+      "file": "infra/provision.py",
+      "regions": [
+        {
+          "lineStart": 26,
+          "lineEnd": 27
+        },
+        {
+          "lineStart": 28,
+          "lineEnd": 30
+        },
+        {
+          "lineStart": 44,
+          "lineEnd": 44
+        },
+        {
+          "lineStart": 45,
+          "lineEnd": 46
+        }
+      ],
+      "learning": {
+        "purpose": "SSH는 관리자 공용 IP 하나에 제한하고 HTTP와 HTTPS만 인터넷에 공개한다.",
+        "codeBlocks": [
+          {
+            "lines": "26-27",
+            "details": [
+              "subprocess.check_output은 curl의 표준 출력을 문자열로 받는다. --fail은 HTTP 실패를 오류로 처리하고 --silent는 진행 표시를 숨긴다.",
+              "https://checkip.amazonaws.com은 요청 출발지의 공용 IPv4를 반환한다. text=True로 문자열을 받고 .strip()으로 앞뒤 공백·줄바꿈을 제거해 ip에 저장한다."
+            ],
+            "title": "접속 출발지 IP 확인"
+          },
+          {
+            "lines": "28-30",
+            "details": [
+              "import ipaddress는 IP 검증 모듈을 불러온다. ipaddress.IPv4Address(ip)는 결과가 올바른 IPv4 형식인지 확인하며 잘못된 값은 예외가 발생한다.",
+              "ip+'/32'는 단일 IPv4 주소만 허용하는 CIDR 문자열을 만든다. save('sshCidr', ...)는 실제 SSH 허용 출발지를 증거 기록에 남긴다."
+            ],
+            "title": "IPv4 검증과 /32 저장"
+          },
+          {
+            "lines": "44",
+            "details": [
+              "create-security-group은 vpc에 codyssey-b3-1 보안 그룹을 만들고 GroupId를 sg에 저장한다. 설명 문자열은 HTTP·HTTPS와 출발지 제한 SSH라는 목적을 남긴다."
+            ],
+            "title": "VPC 보안 그룹 생성"
+          },
+          {
+            "lines": "45-46",
+            "details": [
+              "for port, cidr in [...]는 세 쌍을 순서대로 꺼내 port와 cidr에 넣는다. 22는 ip/32, 80과 443은 모든 IPv4인 0.0.0.0/0을 선택한다.",
+              "authorize-security-group-ingress는 sg에 TCP 인바운드 규칙을 추가한다. str(port)는 숫자를 CLI 인수 문자열로 바꾸고 --cidr에 각 포트의 출발지 범위를 전달한다.",
+              "전체 포트 범위나 데이터베이스 포트를 추가하는 항목은 이 목록에 없다."
+            ],
+            "title": "포트별 출발지 규칙 적용"
+          }
+        ]
+      }
+    },
+    {
+      "id": "policy",
+      "file": "infra/deployment-policy.json",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 7
+        },
+        {
+          "lineStart": 8,
+          "lineEnd": 20
+        },
+        {
+          "lineStart": 21,
+          "lineEnd": 33
+        },
+        {
+          "lineStart": 34,
+          "lineEnd": 45
+        },
+        {
+          "lineStart": 46,
+          "lineEnd": 52
+        },
+        {
+          "lineStart": 53,
+          "lineEnd": 57
+        },
+        {
+          "lineStart": 58,
+          "lineEnd": 64
+        },
+        {
+          "lineStart": 65,
+          "lineEnd": 70
+        },
+        {
+          "lineStart": 71,
+          "lineEnd": 76
+        },
+        {
+          "lineStart": 77,
+          "lineEnd": 84
+        }
+      ],
+      "learning": {
+        "purpose": "실습 역할이 사용할 EC2/VPC API를 명시하고 요청 리전을 시드니로 제한한다.",
+        "codeBlocks": [
+          {
+            "lines": "1-7",
+            "details": [
+              "Version과 Statement는 권한 정책의 문법과 문장 목록을 정한다. Sid AssignmentEc2VpcOperationsSydneyOnly는 이 허용 문장을 식별하는 이름이다.",
+              "Action 배열에는 허용할 AWS API 작업의 IAM 이름을 개별적으로 나열한다. ec2:*처럼 서비스 전체를 허용하지 않는다."
+            ],
+            "title": "EC2/VPC 권한 문장 선언"
+          },
+          {
+            "lines": "8-20",
+            "details": [
+              "DescribeVpcs·Subnets·RouteTables·InternetGateways·SecurityGroups는 생성한 네트워크를 조회한다. DescribeInstances·InstanceStatus·Images는 인스턴스 실행과 AMI 확인에 사용한다.",
+              "DescribeVolumes·Addresses·KeyPairs·InstanceTypes·NetworkInterfaces는 저장소, 공용 주소, 키, 유형과 인터페이스 상태를 조회할 때 사용한다."
+            ],
+            "title": "실습 자원 조회 권한"
+          },
+          {
+            "lines": "21-33",
+            "details": [
+              "CreateVpc·ModifyVpcAttribute·CreateSubnet은 주소 공간과 DNS 설정을 만든다. CreateInternetGateway·AttachInternetGateway와 CreateRouteTable·CreateRoute·AssociateRouteTable은 인터넷 경로를 구성한다.",
+              "CreateSecurityGroup·AuthorizeSecurityGroupIngress·RevokeSecurityGroupIngress는 SG와 인바운드 규칙을 관리한다. ImportKeyPair는 공개 키 등록, CreateTags는 실습 식별 태그 지정에 사용한다."
+            ],
+            "title": "네트워크 생성·태그 권한"
+          },
+          {
+            "lines": "34-45",
+            "details": [
+              "TerminateInstances는 인스턴스를 종료한다. DeleteVolume·KeyPair·SecurityGroup은 각각 남은 볼륨, 키 등록과 SG를 삭제할 수 있게 한다.",
+              "DisassociateRouteTable·DeleteRouteTable·DeleteSubnet은 연결을 해제하고 네트워크 자원을 정리한다. DetachInternetGateway·DeleteInternetGateway·DeleteVpc는 IGW와 VPC 정리에 필요하다.",
+              "GetConsoleOutput은 EC2 콘솔 출력을 조회한다. 이 목록에는 IAM 변경이나 S3·RDS 작업이 없다."
+            ],
+            "title": "종료와 삭제 권한"
+          },
+          {
+            "lines": "46-52",
+            "details": [
+              "Resource *는 이 문장에 나열된 작업의 자원 범위를 전체로 잡는다. 따라서 태그가 B3-1인 자원만 허용하도록 제한한 정책은 아니다. 조회 작업과 생성 전 ID가 없는 자원도 포함해 실습용으로 단순화했다.",
+              "Condition의 StringEquals는 조건 값이 정확히 같은 요청만 허용한다. aws:RequestedRegion ap-southeast-2로 위 API 목록을 시드니 요청에 제한한다.",
+              "Action 제한과 리전 제한은 적용했지만, 자원 범위를 더 세분화할 여지는 남아 있다. AdministratorAccess를 붙였다는 뜻은 아니다."
+            ],
+            "title": "자원 범위와 리전 제한"
+          },
+          {
+            "lines": "53-57",
+            "details": [
+              "Sid LaunchOnlyMicro 문장은 Action ec2:RunInstances에만 적용된다. Resource ARN은 시드니의 계정 888782968605 안에 있는 instance/*를 지정한다.",
+              "instance/*의 *는 인스턴스 ID 부분을 포괄한다. 다른 서비스나 모든 계정까지 포괄하는 ARN은 아니다."
+            ],
+            "title": "EC2 실행 액션과 ARN"
+          },
+          {
+            "lines": "58-64",
+            "details": [
+              "StringEquals 안의 aws:RequestedRegion은 ap-southeast-2, ec2:InstanceType은 t3.micro여야 한다. 같은 조건 연산자 안의 두 키는 함께 충족해야 한다.",
+              "더 큰 인스턴스 유형을 이 문장으로 허용하지 않는다. RunInstances가 함께 검사하는 AMI·Subnet 등의 권한은 다음 연관 자원 문장이 제공한다."
+            ],
+            "title": "리전·인스턴스 종류 조건"
+          },
+          {
+            "lines": "65-70",
+            "details": [
+              "LaunchDependenciesSydneyOnly는 RunInstances의 연관 자원 허용 문장이다. Resource 배열은 여러 자원 ARN을 한 문장에서 지정한다.",
+              "image/ami-083a7457bdb2d0548은 사용할 AMI 하나를 선택한다. 이 이미지 ARN은 계정 번호 자리가 비어 있다."
+            ],
+            "title": "실행 시 AMI 의존 자원"
+          },
+          {
+            "lines": "71-76",
+            "details": [
+              "subnet/*·security-group/*·key-pair/*는 실행 시 지정하는 네트워크와 SSH 키 자원을 허용한다. 모두 시드니의 동일 계정 ARN이다.",
+              "network-interface/*와 volume/*는 실행 과정에서 생성되는 인터페이스와 EBS 볼륨을 허용한다. 인스턴스 자원의 유형 조건과 구분해 연관 자원에는 해당 ARN 범위를 적용한다."
+            ],
+            "title": "네트워크·볼륨 의존 자원"
+          },
+          {
+            "lines": "77-84",
+            "details": [
+              "aws:RequestedRegion 조건으로 연관 자원 사용도 시드니 요청에 한정한다. 배열과 Statement, 정책 객체를 닫으며 세 허용 문장의 구성이 끝난다.",
+              "인스턴스 자원은 t3.micro 조건을, 연관 자원은 각 자원 ARN 범위를 통해 함께 평가한다. 연관 자원 문장만으로 다른 인스턴스 유형을 허용하는 것은 아니다."
+            ],
+            "title": "의존 자원의 리전 조건"
+          }
+        ]
+      }
+    },
+    {
+      "id": "web-start",
+      "file": "infra/start-web.sh",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 4
+        },
+        {
+          "lineStart": 5,
+          "lineEnd": 7
+        },
+        {
+          "lineStart": 8,
+          "lineEnd": 9
+        },
+        {
+          "lineStart": 10,
+          "lineEnd": 11
+        },
+        {
+          "lineStart": 12,
+          "lineEnd": 12
+        },
+        {
+          "lineStart": 13,
+          "lineEnd": 15
+        },
+        {
+          "lineStart": 16,
+          "lineEnd": 17
+        },
+        {
+          "lineStart": 18,
+          "lineEnd": 19
+        }
+      ],
+      "learning": {
+        "purpose": "기존 컨테이너를 재사용하고 health 요청이 성공할 때까지 제한된 횟수로 기다린다.",
+        "codeBlocks": [
+          {
+            "lines": "1-4",
+            "details": [
+              "cd /opt/b3-1은 웹 파일이 있는 배포 디렉터리를 현재 경로로 정한다. 오류 처리 옵션으로 잘못된 경로에서 계속 실행하지 않게 한다.",
+              "주석은 과제의 공용 IP 고정 응답 검증을 위해 HTTP 80을 유지한다고 설명한다."
+            ],
+            "title": "Bash 설정과 배포 경로"
+          },
+          {
+            "lines": "5-7",
+            "details": [
+              "if docker container inspect b3-1-web은 지정 이름의 컨테이너 존재 여부를 종료 코드로 판단한다. >/dev/null은 표준 출력, 2>&1은 표준 오류를 같은 대상으로 보내 존재 확인 출력을 숨긴다.",
+              "컨테이너가 있으면 docker start b3-1-web으로 시작한다. else는 컨테이너가 없을 때 새 docker run 명령을 실행하는 분기로 이어진다."
+            ],
+            "title": "이미 존재하는 컨테이너 재사용"
+          },
+          {
+            "lines": "8-9",
+            "details": [
+              "docker run은 b3-1-web 컨테이너를 백그라운드로 생성한다. unless-stopped 정책을 적용하고 -p 80:80으로 호스트 TCP 80을 Nginx TCP 80에 연결한다."
+            ],
+            "title": "Nginx 실행과 포트 매핑"
+          },
+          {
+            "lines": "10-11",
+            "details": [
+              "$PWD/web:/usr/share/nginx/html:ro는 호스트 웹 디렉터리를 Nginx 정적 파일 위치에 읽기 전용으로 연결한다.",
+              "$PWD/web/nginx.conf:/etc/nginx/conf.d/default.conf:ro는 고정 health 응답 설정을 기본 서버 설정 위치에 연결한다. 이미지의 기본 페이지 대신 이 파일과 설정을 사용한다."
+            ],
+            "title": "웹 파일·설정 읽기 전용 마운트"
+          },
+          {
+            "lines": "12",
+            "details": [
+              "nginx:1.28-alpine은 실행 이미지와 태그다. 태그만으로 바이트가 영구 고정되지는 않아 실제 실행한 이미지 digest를 별도 증거와 README에 기록했다."
+            ],
+            "title": "실행할 Nginx 이미지"
+          },
+          {
+            "lines": "13-15",
+            "details": [
+              "fi는 존재 여부 분기를 닫는다. for attempt in {1..10}은 Bash 범위 확장으로 최대 열 번 반복한다.",
+              "curl --fail --show-error http://localhost/health는 HTTP 오류를 실패로 처리하고 오류 내용을 표시한다. if의 명령이 성공하면 then exit 0으로 스크립트를 성공 종료한다."
+            ],
+            "title": "health 응답으로 준비 상태 확인"
+          },
+          {
+            "lines": "16-17",
+            "details": [
+              "sleep 2는 요청 실패 뒤 2초 기다린다. done까지 도달하면 다음 반복에서 health를 다시 요청한다. 요청 자체에 별도 시간 제한을 지정한 코드는 아니다."
+            ],
+            "title": "실패 뒤 대기와 다음 시도"
+          },
+          {
+            "lines": "18-19",
+            "details": [
+              "열 번 모두 실패하면 echo가 Web server readiness check failed를 >&2로 표준 오류에 기록한다. exit 1로 배포 실패를 호출자에게 전달한다.",
+              "docker run의 성공만으로 준비 완료를 판단하지 않고, 실제 HTTP 응답 성공을 종료 조건으로 사용한다."
+            ],
+            "title": "준비 실패를 오류로 반환"
+          }
+        ]
+      }
+    },
+    {
+      "id": "journal",
+      "file": "infra/provision.py",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 1
+        },
+        {
+          "lineStart": 5,
+          "lineEnd": 7
+        },
+        {
+          "lineStart": 19,
+          "lineEnd": 19
+        },
+        {
+          "lineStart": 20,
+          "lineEnd": 23
+        },
+        {
+          "lineStart": 24,
+          "lineEnd": 25
+        }
+      ],
+      "learning": {
+        "purpose": "중복 생성을 막고 생성 ID와 실습 태그를 남겨 정리 대상을 추적한다.",
+        "codeBlocks": [
+          {
+            "lines": "1",
+            "details": [
+              "첫 문자열은 스크립트 설명으로, 태그가 붙은 실습 하나를 만들고 각 ID를 즉시 저장한다는 목적을 기록한다."
+            ],
+            "title": "실습 하나의 ID 기록 원칙"
+          },
+          {
+            "lines": "5-7",
+            "details": [
+              "JOURNAL은 ROOT 아래 evidence/resources.json 경로다. 파일이 이미 있으면 SystemExit로 멈춰 기존 실습 기록 위에 다시 생성하지 않게 한다.",
+              "파일 존재 여부만 확인하는 보호 장치다. 기록의 자원이 실제로 아직 살아 있는지 자동 판단하지 않으므로 재실습 전 기록을 검토해야 한다."
+            ],
+            "title": "기존 자원 기록 덮어쓰기 방지"
+          },
+          {
+            "lines": "19",
+            "details": [
+              "state 딕셔너리는 region·project·role을 먼저 담는다. 이후 생성 ID가 같은 기록에 추가된다."
+            ],
+            "title": "리전·프로젝트·역할 식별"
+          },
+          {
+            "lines": "20-23",
+            "details": [
+              "save(key, value)는 state[key]에 값을 저장하고 전체 state를 json.dumps(..., indent=2)로 두 칸 들여쓴 JSON 문자열로 바꾼다.",
+              "JOURNAL.write_text는 기록 파일을 갱신하고 끝에 줄바꿈을 추가한다. print(..., flush=True)는 기록한 키와 값을 즉시 표준 출력에도 남긴다."
+            ],
+            "title": "생성 ID 즉시 JSON 저장"
+          },
+          {
+            "lines": "24-25",
+            "details": [
+              "tag(resource)는 생성 ID를 --resources로 전달해 Assignment=B3-1과 Name=codyssey-b3-1 태그를 붙인다. 태그는 조회·식별을 돕고 ID 기록은 삭제 대상 지정에 사용한다."
+            ],
+            "title": "과제·이름 태그 부여"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cleanup",
+      "file": "infra/cleanup.py",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 6
+        },
+        {
+          "lineStart": 7,
+          "lineEnd": 13
+        },
+        {
+          "lineStart": 14,
+          "lineEnd": 17
+        },
+        {
+          "lineStart": 18,
+          "lineEnd": 22
+        },
+        {
+          "lineStart": 23,
+          "lineEnd": 27
+        },
+        {
+          "lineStart": 28,
+          "lineEnd": 31
+        }
+      ],
+      "learning": {
+        "purpose": "실습 인스턴스 태그를 확인하고 기록된 ID를 의존성 순서에 따라 삭제한다.",
+        "codeBlocks": [
+          {
+            "lines": "1-6",
+            "details": [
+              "resources.json을 read_text로 읽고 json.loads로 state에 복원한다. 검색으로 발견한 모든 자원이 아니라 이 기록의 ID를 삭제 대상으로 사용한다.",
+              "ROOT는 artifact 경로, AWS는 CLI 경로다. 파일 설명은 검색 기반 일괄 삭제를 하지 않는 범위를 명시한다."
+            ],
+            "title": "기록된 자원 ID 불러오기"
+          },
+          {
+            "lines": "7-13",
+            "details": [
+              "call은 state['region']에서 기록된 리전을 가져와 AWS CLI를 호출한다. 로그인 프로필로 AssumeRole하여 B3-1-cleanup 세션의 Credentials를 얻는다.",
+              "env에 임시 키와 토큰을 넣고 aws 래퍼에서 profile=False로 실행한다. 네트워크 정리에도 실습 역할의 권한을 사용한다."
+            ],
+            "title": "실습 역할로 정리 명령 실행"
+          },
+          {
+            "lines": "14-17",
+            "details": [
+              "result=[]는 삭제 결과 목록이다. remove(action,*args)는 먼저 EC2 API를 실행하고 성공한 뒤 action·args·success 항목을 추가한다.",
+              "cleanup-result.json에 결과 목록을 매번 저장한다. 실패한 API가 성공으로 기록되는 순서는 아니다."
+            ],
+            "title": "성공한 삭제 결과 저장"
+          },
+          {
+            "lines": "18-22",
+            "details": [
+              "describe-instances에 기록된 instance ID를 전달하고 Reservations[0].Instances[0]을 읽는다. assert는 Tags에 Assignment=B3-1 항목이 있는지 확인해 다르면 중단한다.",
+              "terminate-instances로 종료를 요청하고 wait instance-terminated로 완료를 기다린다. 종료 요청만 성공한 시점에 다음 삭제를 시작하지 않는다."
+            ],
+            "title": "태그 확인과 EC2 종료 대기"
+          },
+          {
+            "lines": "23-27",
+            "details": [
+              "인스턴스 종료 뒤 securityGroup과 keyPair를 삭제한다. routeAssociation을 먼저 해제하고 subnet과 사용자 routeTable을 삭제한다.",
+              "각 삭제 인수는 state의 기록에서 가져온다. 네트워크 연결이 남아 있으면 관련 자원 삭제가 실패할 수 있어 이 순서를 사용한다."
+            ],
+            "title": "SG·키·라우팅 연결 정리"
+          },
+          {
+            "lines": "28-31",
+            "details": [
+              "detach-internet-gateway는 igw를 vpc에서 분리하고, delete-internet-gateway와 delete-vpc가 각각 자원을 삭제한다.",
+              "마지막 print는 네트워크·인스턴스 정리를 알리고 EBS·주소 잔여 조회와 실습 IAM 역할 삭제를 별도로 확인하라고 안내한다. IAM 삭제는 이 EC2 전용 스크립트가 수행하지 않는다."
+            ],
+            "title": "IGW 분리 후 VPC 정리"
+          }
+        ]
+      }
+    },
+    {
+      "id": "caddy",
+      "file": "infra/Caddyfile",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 3
+        },
+        {
+          "lineStart": 4,
+          "lineEnd": 5
+        },
+        {
+          "lineStart": 6,
+          "lineEnd": 10
+        },
+        {
+          "lineStart": 11,
+          "lineEnd": 12
+        }
+      ],
+      "learning": {
+        "purpose": "무료 DNS 이름의 HTTPS 요청을 받아 인증서를 발급하고 내부 Nginx로 전달한다.",
+        "codeBlocks": [
+          {
+            "lines": "1-3",
+            "details": [
+              "전역 옵션 auto_https disable_redirects는 자동 HTTP→HTTPS 리디렉션을 끈다. 자동 인증서 관리를 끄는 옵션은 아니며 과제의 공용 IP HTTP 검증을 유지하려는 설정이다."
+            ],
+            "title": "HTTP 검증용 경로 유지"
+          },
+          {
+            "lines": "4-5",
+            "details": [
+              "https://b3-1.13-236-1-62.sslip.io 사이트 주소는 Caddy가 처리할 HTTPS 이름을 지정한다. 무료 DNS 이름에 들어간 IP가 실습 공용 IPv4를 가리킨다.",
+              "reverse_proxy host.docker.internal:80은 수신한 요청을 호스트의 HTTP 80 포트로 전달한다. 컨테이너의 localhost를 가리키지 않도록 호스트 별칭을 사용한다."
+            ],
+            "title": "HTTPS 이름과 Nginx 프록시"
+          },
+          {
+            "lines": "6-10",
+            "details": [
+              "tls 안의 issuer acme는 ACME 인증서 발급자를 설정한다. dir URL은 Let's Encrypt의 실제 발급 서버 디렉터리를 지정한다.",
+              "disable_http_challenge는 HTTP-01 검증을 사용하지 않도록 한다. 이 구성에서 Caddy는 공개 TCP 443의 TLS-ALPN-01로 도메인 제어를 검증했다."
+            ],
+            "title": "ACME와 443 인증서 검증"
+          },
+          {
+            "lines": "11-12",
+            "details": [
+              "닫는 중괄호가 TLS 설정과 사이트 범위를 끝낸다. DNS가 올바른 공용 IP로 해석되고 443이 도달 가능해야 발급과 접속이 성공한다."
+            ],
+            "title": "도메인·TLS 설정 범위 종료"
+          }
+        ]
+      }
+    },
+    {
+      "id": "https-start",
+      "file": "infra/start-https.sh",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 3
+        },
+        {
+          "lineStart": 4,
+          "lineEnd": 4
+        },
+        {
+          "lineStart": 5,
+          "lineEnd": 5
+        },
+        {
+          "lineStart": 6,
+          "lineEnd": 6
+        },
+        {
+          "lineStart": 7,
+          "lineEnd": 9
+        }
+      ],
+      "learning": {
+        "purpose": "Caddy 컨테이너를 443에 공개하고 호스트 연결과 인증서 저장 볼륨을 지정한다.",
+        "codeBlocks": [
+          {
+            "lines": "1-3",
+            "details": [
+              "Bash 오류 처리 설정 뒤 cd /opt/b3-1으로 이동한다. 이후 $PWD가 이 배포 디렉터리여서 Caddyfile을 절대 경로로 마운트한다."
+            ],
+            "title": "배포 경로와 Bash 오류 처리"
+          },
+          {
+            "lines": "4",
+            "details": [
+              "docker run -d는 컨테이너를 백그라운드로 생성·실행한다. --name b3-1-https는 관리할 이름, --restart unless-stopped는 사용자가 멈춘 경우를 제외한 재시작 정책이다.",
+              "줄 끝의 역슬래시는 명령을 다음 줄로 이어 쓴다. 이 스크립트는 같은 이름의 기존 컨테이너를 재사용하는 분기를 포함하지 않는다."
+            ],
+            "title": "Caddy 컨테이너 실행"
+          },
+          {
+            "lines": "5",
+            "details": [
+              "-p 443:443은 호스트 TCP 443을 컨테이너 TCP 443에 연결한다. --add-host host.docker.internal:host-gateway는 호스트 접근용 이름을 Docker 호스트 게이트웨이 주소에 연결한다."
+            ],
+            "title": "443 공개와 호스트 경로"
+          },
+          {
+            "lines": "6",
+            "details": [
+              "-v의 $PWD/Caddyfile:/etc/caddy/Caddyfile:ro는 호스트 설정 파일을 컨테이너에 읽기 전용으로 연결한다. 큰따옴표는 경로를 한 인수로 유지한다."
+            ],
+            "title": "Caddyfile 읽기 전용 연결"
+          },
+          {
+            "lines": "7-9",
+            "details": [
+              "b3-1-caddy-data:/data와 b3-1-caddy-config:/config는 이름 있는 Docker 볼륨을 사용한다. /data에는 인증서 등 Caddy 데이터가 보존된다.",
+              "caddy:2.10-alpine은 실행할 이미지와 태그다. HTTP는 Nginx에 남기고 인증서 검증은 443을 사용한다는 주석을 붙였다. 별도 UDP 443 매핑은 설정하지 않았다."
+            ],
+            "title": "인증서 데이터 볼륨과 이미지"
+          }
+        ]
+      }
+    },
+    {
+      "id": "health-request",
+      "file": "web/app.js",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 2
+        },
+        {
+          "lineStart": 3,
+          "lineEnd": 3
+        },
+        {
+          "lineStart": 4,
+          "lineEnd": 6
+        },
+        {
+          "lineStart": 7,
+          "lineEnd": 7
+        },
+        {
+          "lineStart": 8,
+          "lineEnd": 8
+        }
+      ],
+      "learning": {
+        "purpose": "상태 확인 클릭을 받아 중복 입력을 막고 시간 제한이 있는 health 요청을 보낸다.",
+        "codeBlocks": [
+          {
+            "lines": "1-2",
+            "details": [
+              "const는 다시 대입하지 않을 변수 바인딩을 선언한다. document.querySelector('#check')는 ID가 check인 첫 DOM 요소를 찾아 button에 저장하며 #status는 상태 문단을 선택한다.",
+              "두 선택자는 HTML의 id와 일치한다. script가 문서 끝에서 실행되어 앞서 생성된 요소를 가져온다."
+            ],
+            "title": "상태 요소 선택"
+          },
+          {
+            "lines": "3",
+            "details": [
+              "button.addEventListener('click', ...)은 클릭할 때 실행할 함수를 등록한다. async () =>는 인수 없이 실행되는 비동기 화살표 함수로, 함수 안에서 await를 사용할 수 있다."
+            ],
+            "title": "비동기 클릭 처리 등록"
+          },
+          {
+            "lines": "4-6",
+            "details": [
+              "button.disabled=true는 추가 클릭을 막는다. status.textContent='확인 중…'은 상태 문단의 텍스트를 대기 메시지로 바꾼다.",
+              "try는 요청과 응답 처리 중 발생하는 오류를 뒤의 catch로 전달할 수 있도록 묶는다."
+            ],
+            "title": "중복 클릭 방지와 대기 표시"
+          },
+          {
+            "lines": "7",
+            "details": [
+              "await fetch('/health', {...})는 현재 사이트와 같은 출처의 /health로 기본 GET 요청을 보내고 Response가 준비될 때까지 이 함수의 실행을 기다린다.",
+              "signal:AbortSignal.timeout(5000)은 5000밀리초 뒤 취소 신호를 만든다. cache:'no-store'는 요청 결과를 브라우저 캐시에 저장하지 않도록 한다.",
+              "응답 객체를 response에 저장한다. fetch는 HTTP 오류 상태 자체로 항상 예외를 던지지 않으므로 뒤에서 response.ok를 검사한다."
+            ],
+            "title": "동일 출처 GET과 5초 제한"
+          },
+          {
+            "lines": "8",
+            "details": [
+              "await response.text()는 응답 본문을 문자열로 읽어 body에 저장한다. 상태 코드와 본문을 함께 검사할 재료가 준비된다."
+            ],
+            "title": "응답 본문 읽기"
+          }
+        ]
+      }
+    },
+    {
+      "id": "health-result",
+      "file": "web/app.js",
+      "regions": [
+        {
+          "lineStart": 9,
+          "lineEnd": 9
+        },
+        {
+          "lineStart": 10,
+          "lineEnd": 10
+        },
+        {
+          "lineStart": 11,
+          "lineEnd": 12
+        },
+        {
+          "lineStart": 13,
+          "lineEnd": 16
+        }
+      ],
+      "learning": {
+        "purpose": "200 계열 상태와 OK 본문을 확인해 결과를 표시하고 성공·실패 모두 버튼을 다시 활성화한다.",
+        "codeBlocks": [
+          {
+            "lines": "9",
+            "details": [
+              "if의 !response.ok는 응답이 성공 상태인 200~299 범위인지 반대로 검사한다. ||는 둘 중 하나라도 참이면 오류 분기를 선택한다.",
+              "body.trim()은 본문의 양 끝 공백과 줄바꿈을 제거한다. !== 'OK'는 값이 정확히 OK와 다르면 참이므로 고정 health 본문까지 검증한다.",
+              "throw new Error('Unexpected health response')는 오류 객체를 만들어 던지고 catch로 이동한다. HTTP 상태만 성공이어도 본문이 다르면 실패로 처리한다."
+            ],
+            "title": "상태 코드와 고정 본문 검증"
+          },
+          {
+            "lines": "10",
+            "details": [
+              "백틱 템플릿 문자열의 ${response.status}는 실제 상태 코드, ${body.trim()}은 정리된 본문을 끼워 넣는다. status.textContent는 정상 · HTTP 200 · OK처럼 결과를 안전하게 텍스트로 표시한다."
+            ],
+            "title": "성공 상태를 텍스트로 표시"
+          },
+          {
+            "lines": "11-12",
+            "details": [
+              "catch는 요청 취소·네트워크 오류·예상 밖 응답 오류를 받아 공통 실패 안내를 상태 문단에 기록한다. 오류 변수를 선언하지 않아 상세 예외를 사용자에게 그대로 노출하지 않는다."
+            ],
+            "title": "실패를 사용자에게 안내"
+          },
+          {
+            "lines": "13-16",
+            "details": [
+              "finally는 try 성공과 catch 실패 어느 경우에도 실행된다. button.disabled=false로 다시 확인할 수 있게 한다.",
+              "닫는 중괄호와 });는 비동기 클릭 함수 및 이벤트 등록을 끝낸다. 요청 중 비활성 → 결과 표시 → 재활성의 상태 흐름이 완성된다."
+            ],
+            "title": "성공·실패 후 버튼 재활성"
+          }
+        ]
+      }
+    },
+    {
+      "id": "homepage",
+      "file": "web/index.html",
+      "regions": [
+        {
+          "lineStart": 1,
+          "lineEnd": 2
+        },
+        {
+          "lineStart": 3,
+          "lineEnd": 8
+        },
+        {
+          "lineStart": 9,
+          "lineEnd": 13
+        },
+        {
+          "lineStart": 14,
+          "lineEnd": 22
+        },
+        {
+          "lineStart": 23,
+          "lineEnd": 27
+        },
+        {
+          "lineStart": 28,
+          "lineEnd": 33
+        }
+      ],
+      "learning": {
+        "purpose": "요청 경로와 실제 리전을 보여주고 JavaScript가 제어할 상태 표시와 버튼을 제공한다.",
+        "codeBlocks": [
+          {
+            "lines": "1-2",
+            "details": [
+              "<!doctype html>은 HTML 표준 문서 모드를 지정한다. html의 lang=ko는 문서 언어를 한국어로 알려 보조 기술의 읽기에 도움을 준다."
+            ],
+            "title": "표준 문서와 한국어 설정"
+          },
+          {
+            "lines": "3-8",
+            "details": [
+              "head는 문서 메타데이터를 담는다. charset=utf-8은 한국어 문자 인코딩, viewport의 width=device-width·initial-scale=1은 모바일 표시 폭과 초기 배율을 지정한다.",
+              "title은 브라우저 탭의 Hello Cloud · B3-1 제목을 설정한다. link의 rel=stylesheet·href=style.css는 같은 경로의 CSS를 불러온다."
+            ],
+            "title": "UTF-8·화면 폭·CSS 연결"
+          },
+          {
+            "lines": "9-13",
+            "details": [
+              "body 안의 main은 핵심 콘텐츠를 묶는다. eyebrow 클래스의 p는 과제 표식, h1은 Hello Cloud 주제목, 다음 p는 배포 안내 문구다."
+            ],
+            "title": "페이지의 주제와 안내"
+          },
+          {
+            "lines": "14-22",
+            "details": [
+              "section의 h2는 요청 경로 영역의 제목이다. ol과 li는 인터넷 → IGW → Public Subnet → EC2·Docker·Nginx의 순서 있는 목록을 구성한다.",
+              "목록은 화면 설명이며 라우팅을 실제 설정하는 동작은 없다. 네트워크 설정은 별도의 프로비저닝 코드에 있다."
+            ],
+            "title": "요청 경로 순서 안내"
+          },
+          {
+            "lines": "23-27",
+            "details": [
+              "서비스 상태 section의 p는 id=status로 JavaScript 선택 대상이 된다. role=status는 상태 변화가 보조 기술에 전달될 수 있게 하고 초기 텍스트는 확인 전이다.",
+              "button의 id=check는 클릭 이벤트를 연결할 대상이다. type=button은 폼 제출이 아닌 일반 버튼으로 지정하며 사용자에게 상태 확인을 표시한다."
+            ],
+            "title": "접근 가능한 상태와 확인 버튼"
+          },
+          {
+            "lines": "28-33",
+            "details": [
+              "footer는 실제 사용한 Sydney·ap-southeast-2를 표시한다. main 뒤의 script src=app.js는 요소 생성 후 JavaScript 파일을 읽는다.",
+              "닫는 태그가 script·body·html 범위를 끝낸다. 줄바꿈은 설명을 위해 정리했으며 기존 태그·속성·문구는 보존했다."
+            ],
+            "title": "실제 리전과 스크립트 연결"
+          }
+        ]
+      }
+    }
+  ],
+  "slides": [
+    {
+      "id": "cover",
+      "kind": "cover",
+      "title": "웹사이트를 인터넷에 올려 누구나 쓰게 하기",
+      "lead": "B3-1 · AWS 네트워크 · Docker · HTTPS\n실행·정리 당시 원본 증빙과 운영 판단을 17개 평가 질문으로 설명합니다.",
+      "parts": []
+    },
+    {
+      "id": "evq-001",
+      "kind": "content",
+      "part": "평가 01 / 17 · 구성·실행 증거",
+      "title": "VPC·Subnet·IGW·기본 경로를 실제로 구성했다",
+      "points": [
+        "VPC 10.31.0.0/16 안에 Subnet 10.31.1.0/24를 만들었다.",
+        "Subnet 연결 테이블에 0.0.0.0/0 → IGW의 active 경로를 확인했다.",
+        "아래는 2026-10-10 재검증 당시 실제 AWS 조회 화면이다. 현재 자원은 정리됐다."
+      ],
+      "questions": [
+        "EVQ-001"
+      ],
+      "sectionIds": [
+        "SEC-001"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "evidence/cloudshell-route-table.jpg",
+        "alt": "2026-10-10 별도 재검증: 실제 Route Table·Subnet 연결·기본 IGW 경로 원본.",
+        "caption": "2026-10-10 별도 재검증: 실제 Route Table·Subnet 연결·기본 IGW 경로 원본."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "vpc",
+          "title": "VPC·Subnet 생성",
+          "purpose": "실제 VPC 주소 공간과 하위 Subnet 생성 과정을 설명한다.",
+          "blockLines": [
+            "36",
+            "37",
+            "38"
+          ]
+        },
+        {
+          "codeSourceId": "route",
+          "title": "IGW·라우팅 연결",
+          "purpose": "IGW 연결과 기본 경로를 Subnet에 적용하는 과정을 설명한다.",
+          "blockLines": [
+            "39-40",
+            "41",
+            "42",
+            "43"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-002",
+      "kind": "content",
+      "part": "평가 02 / 17 · 구성·실행 증거",
+      "title": "SSH 접속 뒤 Docker 웹 서버의 응답을 확인했다",
+      "points": [
+        "CloudShell에서 실제 EC2에 SSH로 접속해 명령을 실행했다.",
+        "docker ps의 Nginx·Caddy Up과 내부 curl의 200·OK를 함께 확인했다.",
+        "프로젝트 지정 리전 제한으로 시드니(ap-southeast-2)에서 수행했다. 서울 리전 예외는 승인·기록했다."
+      ],
+      "questions": [
+        "EVQ-002"
+      ],
+      "sectionIds": [
+        "SEC-002"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "evidence/cloudshell-docker-health.jpg",
+        "alt": "2026-10-10 별도 재검증: 실제 CloudShell SSH와 docker ps·내부 curl 원본.",
+        "caption": "2026-10-10 별도 재검증: 실제 CloudShell SSH와 docker ps·내부 curl 원본."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "instance",
+          "title": "SSH 키와 EC2",
+          "purpose": "SSH 공개 키를 등록하고 공용 IPv4를 가진 EC2 한 대를 만드는 설정을 설명한다.",
+          "blockLines": [
+            "31-33",
+            "34-35",
+            "47",
+            "48-49"
+          ]
+        },
+        {
+          "codeSourceId": "bootstrap",
+          "title": "부팅 초기화",
+          "purpose": "Docker 설치·자동 시작과 배포 경로 준비를 설명한다.",
+          "blockLines": [
+            "1-3",
+            "4",
+            "5",
+            "6-7"
+          ]
+        },
+        {
+          "codeSourceId": "web-start",
+          "title": "Nginx 컨테이너",
+          "purpose": "웹 컨테이너 실행과 호스트80 연결을 실제 Docker Up 증거와 대조한다.",
+          "blockLines": [
+            "1-4",
+            "5-7",
+            "8-9",
+            "10-11",
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-003",
+      "kind": "content",
+      "part": "평가 03 / 17 · 구성·실행 증거",
+      "title": "웹 포트만 공개하고 SSH는 관리자 IP로 제한했다",
+      "points": [
+        "TCP22: 관리자 220.65.239.203/32 · TCP80·443: 0.0.0.0/0.",
+        "임시 증거 수집용 SSH 규칙·공개 키는 캡처 직후 제거했다.",
+        "전체 포트 또는 DB 포트를 공개하는 인바운드 규칙은 만들지 않았다."
+      ],
+      "questions": [
+        "EVQ-003"
+      ],
+      "sectionIds": [
+        "SEC-003"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "evidence/cloudshell-security-group.jpg",
+        "alt": "2026-10-10 별도 재검증: 임시 CloudShell SSH 규칙 제거 후 실제 인바운드 조회 원본.",
+        "caption": "2026-10-10 별도 재검증: 임시 CloudShell SSH 규칙 제거 후 실제 인바운드 조회 원본."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "security",
+          "title": "실제 인바운드 설정",
+          "purpose": "관리 IP /32와 웹 포트80·443의 인바운드 규칙이 생성되는 구문을 설명한다.",
+          "blockLines": [
+            "26-27",
+            "28-30",
+            "44",
+            "45-46"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-004",
+      "kind": "content",
+      "part": "평가 04 / 17 · 구성·실행 증거",
+      "title": "외부 GET /health에서 200과 고정 본문 OK를 확인했다",
+      "points": [
+        "평가 방식은 B: 상태 코드와 고정 응답을 함께 검사했다.",
+        "실제 재검증 HTTPS 요청은 인증서 검사 생략 옵션 없이 HTTP/2 200·OK를 반환했다.",
+        "최초 HTTP 증거도 보존했다. 무료 DNS·Caddy HTTPS는 보너스이며 현재 URL은 서버 정리로 종료됐다."
+      ],
+      "questions": [
+        "EVQ-004"
+      ],
+      "sectionIds": [
+        "SEC-004"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "evidence/cloudshell-external-https.jpg",
+        "alt": "2026-10-10 별도 재검증: 외부 CloudShell에서 인증서 검증을 생략하지 않은 HTTPS 요청 원본.",
+        "caption": "2026-10-10 재검증 원본: 3.106.167.194의 HTTPS 응답. 코드 탭의 최초 실습 설정(13.236.1.62)과 별도 실행이며, 재검증 설정도 원본으로 보존했다."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "health",
+          "title": "고정 health 응답",
+          "purpose": "외부 GET /health가 왜 상태200과 OK 본문을 반환하는지 설명한다.",
+          "blockLines": [
+            "6-10"
+          ]
+        },
+        {
+          "codeSourceId": "caddy",
+          "title": "최초 실습의 HTTPS 설정",
+          "purpose": "HTTP 서버 앞에서 HTTPS 이름·프록시·인증서 검증을 구성한 부분을 설명한다. 이 파일은 최초 실습 IP13.236.1.62의 설정이다. 재검증 IP3.106.167.194는 보존한 evidence/recheck/configuration/Caddyfile에 대응한다.",
+          "blockLines": [
+            "4-5",
+            "6-10",
+            "11-12"
+          ]
+        },
+        {
+          "codeSourceId": "https-start",
+          "title": "Caddy 컨테이너",
+          "purpose": "Caddy의443 포트·호스트 경로·인증서 볼륨을 실행 증거와 연결한다.",
+          "blockLines": [
+            "4",
+            "5",
+            "6",
+            "7-9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-005",
+      "kind": "content",
+      "part": "평가 05 / 17 · 구성·실행 증거",
+      "title": "정리 결과는 종료 상태와 잔여 자원으로 확인했다",
+      "points": [
+        "EC2 terminated · 실습 EBS 없음 · EIP 미생성 및 실습 주소 할당 없음.",
+        "IGW 분리·삭제와 VPC 삭제 후 실습 목록이 비어 있음을 확인했다.",
+        "EIP는 삭제했다고 쓰지 않고 미생성으로 구분했다. Subnet·SG·키·IAM 역할도 정리했다."
+      ],
+      "questions": [
+        "EVQ-005"
+      ],
+      "sectionIds": [
+        "SEC-005"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "evidence/cloudshell-cleanup.jpg",
+        "alt": "2026-10-10 별도 재검증: terminated 및 실습 자원 잔여 없음의 원본 조회.",
+        "caption": "2026-10-10 별도 재검증: terminated 및 실습 자원 잔여 없음의 원본 조회."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "cleanup",
+          "title": "의존성 역순 정리",
+          "purpose": "종료 대기와 연결 해제 뒤 네트워크를 삭제하는 실제 정리 순서를 설명한다.",
+          "blockLines": [
+            "18-22",
+            "23-27",
+            "28-31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-006",
+      "kind": "content",
+      "part": "평가 06 / 17 · 구성과 운영 설명",
+      "title": "인터넷 요청은 경로·허용 규칙·프로세스가 함께 맞아야 한다",
+      "points": [
+        "IGW는 VPC와 인터넷을 연결하고, EC2 공용 IPv4가 외부 접속 주소가 된다.",
+        "SG가 포트를 허용하고 Docker의 포트 매핑과 Nginx 프로세스가 준비돼야 응답한다.",
+        "아래는 구현 사실을 설명한 그림이다. 실제 실행 여부는 앞선 원본 증빙으로 확인했다."
+      ],
+      "questions": [
+        "EVQ-006"
+      ],
+      "sectionIds": [
+        "SEC-006"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-006.png",
+        "alt": "외부 요청이 웹 서버에 도달하는 과정 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": []
+    },
+    {
+      "id": "evq-007",
+      "kind": "content",
+      "part": "평가 07 / 17 · 구성과 운영 설명",
+      "title": "포트는 공개 목적과 관리 목적을 나눠 선정했다",
+      "points": [
+        "80은 공용 IP HTTP 검증, 443은 암호화 웹 접속·인증서 검증에 사용했다.",
+        "22는 관리 접속이므로 관리자 IPv4 한 주소(/32)만 허용했다.",
+        "DB 서비스는 만들지 않았으므로 DB 포트를 허용할 이유도 없었다."
+      ],
+      "questions": [
+        "EVQ-007"
+      ],
+      "sectionIds": [
+        "SEC-007"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-007.png",
+        "alt": "용도별 최소 포트 선정 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "security",
+          "title": "용도별 포트 최소화",
+          "purpose": "SSH만 출발지를 제한하고 공개 웹 서비스에 필요한 포트만 허용하는 기준을 설명한다.",
+          "blockLines": [
+            "44",
+            "45-46"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-008",
+      "kind": "content",
+      "part": "평가 08 / 17 · 구성과 운영 설명",
+      "title": "B 방식을 고정 응답·포트 연결·브라우저 검사로 구현했다",
+      "points": [
+        "Nginx의 정확한 /health 경로가 200과 OK를 반환하며, Docker가 호스트80에 연결한다.",
+        "버튼은 동일 출처에 GET을 보내 5초 제한·상태·본문 검증·실패 안내를 수행한다.",
+        "Caddy는 호스트443에서 HTTPS를 제공한다. HTTP 검증 경로는 유지했다."
+      ],
+      "questions": [
+        "EVQ-008"
+      ],
+      "sectionIds": [
+        "SEC-008"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-008.png",
+        "alt": "B 방식 선택과 구현 연결 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "health",
+          "title": "Nginx health 경로",
+          "purpose": "B 방식의 고정 health 응답을 정적 파일 처리와 구분한다.",
+          "blockLines": [
+            "1-5",
+            "6-10",
+            "11-12"
+          ]
+        },
+        {
+          "codeSourceId": "web-start",
+          "title": "파일·포트 연결",
+          "purpose": "Nginx 설정을 컨테이너에 연결하고 호스트80으로 공개한 부분을 설명한다.",
+          "blockLines": [
+            "8-9",
+            "10-11",
+            "12"
+          ]
+        },
+        {
+          "codeSourceId": "caddy",
+          "title": "최초 실습의 HTTPS 설정",
+          "purpose": "공용IP HTTP 검증은 유지하면서 HTTPS를 추가한 이유를 설명한다. 이 파일은 최초 실습 IP13.236.1.62의 설정이다. 재검증 IP3.106.167.194는 보존한 evidence/recheck/configuration/Caddyfile에 대응한다.",
+          "blockLines": [
+            "1-3",
+            "4-5",
+            "6-10"
+          ]
+        },
+        {
+          "codeSourceId": "homepage",
+          "title": "브라우저 확인 버튼",
+          "purpose": "버튼과 상태 문단이 브라우저 검증 동작의 진입점임을 설명한다.",
+          "blockLines": [
+            "23-27"
+          ]
+        },
+        {
+          "codeSourceId": "health-request",
+          "title": "GET 요청",
+          "purpose": "버튼 클릭에서 GET 요청과 응답 읽기까지의 흐름을 설명한다.",
+          "blockLines": [
+            "1-2",
+            "3",
+            "4-6",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "codeSourceId": "health-result",
+          "title": "성공·실패 표시",
+          "purpose": "성공 상태와 OK 본문을 함께 검증하고 실패·재시도를 안내한다.",
+          "blockLines": [
+            "9",
+            "10",
+            "11-12",
+            "13-16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-009",
+      "kind": "content",
+      "part": "평가 09 / 17 · 구성과 운영 설명",
+      "title": "이름·태그·생성 ID를 함께 남겨 정리 대상을 고정했다",
+      "points": [
+        "Assignment=B3-1 · Name=codyssey-b3-1을 공통 식별 기준으로 사용했다.",
+        "생성 직후 resources.json에 자원 ID와 연결 ID를 기록했다.",
+        "정리는 저장된 ID와 EC2 과제 태그를 확인한 뒤 수행하고, 성공 결과를 별도 기록했다."
+      ],
+      "questions": [
+        "EVQ-009"
+      ],
+      "sectionIds": [
+        "SEC-009"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-009.png",
+        "alt": "태그와 자원 ID로 추적하기 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "journal",
+          "title": "ID 기록과 태그",
+          "purpose": "기존 기록 보호·ID 즉시 저장·공통 태그가 자원 추적 기준이 되는 구문을 설명한다.",
+          "blockLines": [
+            "1",
+            "5-7",
+            "19",
+            "20-23",
+            "24-25"
+          ]
+        },
+        {
+          "codeSourceId": "cleanup",
+          "title": "기록 기반 정리",
+          "purpose": "기록된 ID와 과제 태그를 확인한 뒤 삭제 결과를 저장하는 안전 장치를 설명한다.",
+          "blockLines": [
+            "1-6",
+            "14-17",
+            "18-22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-010",
+      "kind": "content",
+      "part": "평가 10 / 17 · 핵심 원리",
+      "title": "0.0.0.0/0은 VPC 밖 목적지를 IGW로 보내는 기본 경로다",
+      "points": [
+        "VPC 내부 목적지는 더 구체적인 local 경로를 사용한다.",
+        "인터넷 목적지에는 0.0.0.0/0 → IGW가 응답·아웃바운드 경로를 제공한다.",
+        "테이블을 만들기만 해서는 부족하다. 해당 Subnet에 연결하고 IGW도 VPC에 붙여야 한다."
+      ],
+      "questions": [
+        "EVQ-010"
+      ],
+      "sectionIds": [
+        "SEC-010"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-010.png",
+        "alt": "기본 경로가 필요한 이유 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "route",
+          "title": "기본 경로의 적용",
+          "purpose": "기본 경로의 목적지·다음 홉과 Subnet 연결이 필요한 이유를 설명한다.",
+          "blockLines": [
+            "39-40",
+            "41",
+            "42",
+            "43"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-011",
+      "kind": "content",
+      "part": "평가 11 / 17 · 핵심 원리",
+      "title": "SG는 트래픽을, IAM은 AWS API 작업을 제어한다",
+      "points": [
+        "SG는 네트워크 포트·출발지를 판단하고 IAM은 주체의 액션·자원·조건을 판단한다.",
+        "실습 역할은 지정 EC2/VPC 작업과 리전, t3.micro 실행으로 범위를 줄였다.",
+        "일부 작업의 Resource:*는 남아 있다. 태그만으로 격리한 완전한 최소 권한이라고 주장하지 않는다."
+      ],
+      "questions": [
+        "EVQ-011"
+      ],
+      "sectionIds": [
+        "SEC-011"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-011.png",
+        "alt": "SG와 IAM의 서로 다른 책임 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "security",
+          "title": "트래픽 허용",
+          "purpose": "SG는 포트와 출발지CIDR로 트래픽을 제어하는 것을 보여준다.",
+          "blockLines": [
+            "45-46"
+          ]
+        },
+        {
+          "codeSourceId": "policy",
+          "title": "API 작업 권한",
+          "purpose": "IAM은 AWS 액션·리전·인스턴스 조건을 제어하며 Resource*의 잔여 범위를 설명한다.",
+          "blockLines": [
+            "8-20",
+            "21-33",
+            "34-45",
+            "46-52",
+            "53-57",
+            "58-64"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-012",
+      "kind": "content",
+      "part": "평가 12 / 17 · 핵심 원리",
+      "title": "관리·DB 포트의 전체 공개는 공격 가능한 범위를 넓힌다",
+      "points": [
+        "0.0.0.0/0로 열면 누구나 연결·인증 시도·취약점 탐색을 할 수 있다.",
+        "SSH는 관리자 /32 제한이나 SSM을, DB는 사설망과 애플리케이션 SG 소스 제한을 고려한다.",
+        "이번 실습은 SSH 증명이 필요해 /32 제한을 사용했다. SSM·DB 구성은 대안 설명이다."
+      ],
+      "questions": [
+        "EVQ-012"
+      ],
+      "sectionIds": [
+        "SEC-012"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-012.png",
+        "alt": "관리·DB 포트를 전 세계에 열지 않기 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": []
+    },
+    {
+      "id": "evq-013",
+      "kind": "content",
+      "part": "평가 13 / 17 · 핵심 원리",
+      "title": "가설과 맞는 로그를 확인한 뒤 필요한 부분만 수정했다",
+      "points": [
+        "첫 SCP 경로 부재는 cloud-init 설치 진행 로그로 점검한 뒤 배포 디렉터리를 준비했다.",
+        "직후 curl의 연결 재설정은 Docker Up·Nginx worker·재요청 200을 대조해 준비 지연으로 좁혔다.",
+        "start-web.sh에 최대10회·2초 간격 재시도를 추가했다. 저장된 readiness-fix.txt의 OK가 수정 후 근거다."
+      ],
+      "questions": [
+        "EVQ-013"
+      ],
+      "sectionIds": [
+        "SEC-013"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "evidence/cloudshell-docker-health.jpg",
+        "alt": "수정 후 실행 결과의 실제 원본 화면. 최초 실패 원문은 보존한 server-deployment.txt:47, 성공은 server-verification.txt:19-27·readiness-fix.txt:1과 대조한다.",
+        "caption": "수정 후 실행 결과의 실제 원본 화면. 최초 실패 원문은 보존한 server-deployment.txt:47, 성공은 server-verification.txt:19-27·readiness-fix.txt:1과 대조한다."
+      },
+      "codeTabs": [
+        {
+          "codeSourceId": "web-start",
+          "title": "준비 상태 재시도",
+          "purpose": "컨테이너 존재와 실제 준비 상태가 다르므로 health 성공까지 재시도하고 실패를 반환하는 보완을 설명한다.",
+          "blockLines": [
+            "5-7",
+            "13-15",
+            "16-17",
+            "18-19"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evq-014",
+      "kind": "content",
+      "part": "평가 14 / 17 · 상황별 판단",
+      "title": "라우팅부터 프로세스까지 경계를 좁혀 점검한다",
+      "points": [
+        "① Subnet 경로·IGW 연결 → ② SG 포트·CIDR → ③ 공용 IP·DNS → ④ 프로세스·로그.",
+        "내부 curl 성공·외부 실패면 경계 설정을, 내부도 실패하면 서버 준비·설정을 조사한다.",
+        "한 번에 여러 설정을 바꾸지 않고 가설 하나와 관찰 결과를 연결한다."
+      ],
+      "questions": [
+        "EVQ-014"
+      ],
+      "sectionIds": [
+        "SEC-014"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-014.png",
+        "alt": "외부 접속 장애 점검 순서 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": []
+    },
+    {
+      "id": "evq-015",
+      "kind": "content",
+      "part": "평가 15 / 17 · 상황별 판단",
+      "title": "권한 오류는 액션·자원·조건과 권한 상한부터 확인한다",
+      "points": [
+        "실패 API, 요청 리전, ARN과 조건을 수집해 실제 역할 정책과 대조한다.",
+        "SCP·권한 경계·세션 정책의 명시적 Deny가 있으면 Allow 추가로 우회할 수 없다.",
+        "필요한 단일 액션과 자원 범위를 좁게 수정한다. 이 슬라이드는 대응 전략이며 신규 오류 재현은 아니다."
+      ],
+      "questions": [
+        "EVQ-015"
+      ],
+      "sectionIds": [
+        "SEC-015"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-015.png",
+        "alt": "IAM 실패에서 최소 권한 찾기 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": []
+    },
+    {
+      "id": "evq-016",
+      "kind": "content",
+      "part": "평가 16 / 17 · 상황별 판단",
+      "title": "2대로 늘릴 때는 요청 분배와 상태 관리도 함께 바꾼다",
+      "points": [
+        "현재는 단일 EC2의 용량 한계와 단일 장애 지점이 병목이다.",
+        "ALB·Target Group의 /health 검사, 두 AZ의 EC2/ASG, 동일 배포와 공유 상태를 고려한다.",
+        "오른쪽은 확장 가정이다. 추가 서버·ALB·DB를 이번 실습에 실제 생성하지 않았다."
+      ],
+      "questions": [
+        "EVQ-016"
+      ],
+      "sectionIds": [
+        "SEC-016"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-016.png",
+        "alt": "단일 서버에서 두 대로 확장한다면 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": []
+    },
+    {
+      "id": "evq-017",
+      "kind": "content",
+      "part": "평가 17 / 17 · 상황별 판단",
+      "title": "비용은 서비스·리전에서 자원 ID까지 내려가 추적한다",
+      "points": [
+        "EC2 실행·EBS·공용 IPv4·전송량을 먼저 확인하고, 사용했다면 NAT·ALB 등도 조사한다.",
+        "태그·ID와 대조해 실습 자원을 정리하고 볼륨·주소가 남았는지 다시 확인한다.",
+        "무료 플랜을 확인했지만 최종 Billing 금액은 미확인이다. 청구 반영 지연을 고려해 0원으로 단정하지 않는다."
+      ],
+      "questions": [
+        "EVQ-017"
+      ],
+      "sectionIds": [
+        "SEC-017"
+      ],
+      "visual": {
+        "type": "image",
+        "file": "images/evq-017.png",
+        "alt": "예상 밖 비용을 추적한다면 설명용 이미지",
+        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+      },
+      "codeTabs": []
+    },
+    {
+      "id": "thanks",
+      "kind": "thanks",
+      "title": "감사합니다",
+      "lead": "최초 실습·별도 재검증의 원본 기록 보존\n실습 자원 정리 완료 · 발표와 증빙은 계속 공개"
+    }
+  ],
+  "evidenceCoverage": [
+    {
+      "questionId": "EVQ-001",
+      "question": "VPC, Public Subnet, Internet Gateway, Route Table(0.0.0.0/0 → IGW)이 구성되어 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-001",
+      "answer": "VPC 10.31.0.0/16 안에 Subnet 10.31.1.0/24를 만들었다. Subnet 연결 테이블에 0.0.0.0/0 → IGW의 active 경로를 확인했다. 아래는 2026-10-10 재검증 당시 실제 AWS 조회 화면이다. 현재 자원은 정리됐다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "vpc",
+          "lines": [
+            "36",
+            "37",
+            "38"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "route",
+          "lines": [
+            "39-40",
+            "41",
+            "42",
+            "43"
+          ]
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/route-table.json"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/resources.json"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/cloudshell-route-table.jpg"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-002",
+      "question": "EC2에 SSH로 접속 가능하며, 웹 서버가 실행 중인가?",
+      "mode": "mixed",
+      "slideId": "evq-002",
+      "answer": "CloudShell에서 실제 EC2에 SSH로 접속해 명령을 실행했다. docker ps의 Nginx·Caddy Up과 내부 curl의 200·OK를 함께 확인했다. 프로젝트 지정 리전 제한으로 시드니(ap-southeast-2)에서 수행했다. 서울 리전 예외는 승인·기록했다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "instance",
+          "lines": [
+            "31-33",
+            "34-35",
+            "47",
+            "48-49"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "bootstrap",
+          "lines": [
+            "1-3",
+            "4",
+            "5",
+            "6-7"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "web-start",
+          "lines": [
+            "1-4",
+            "5-7",
+            "8-9",
+            "10-11",
+            "12"
+          ]
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/cloudshell-docker-health.jpg"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/deploy-retry.txt"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/environment-exception.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-003",
+      "question": "보안 그룹 인바운드가 필요 포트만 허용하며, SSH(22)가 특정 IP로 제한되어 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-003",
+      "answer": "TCP22: 관리자 220.65.239.203/32 · TCP80·443: 0.0.0.0/0. 임시 증거 수집용 SSH 규칙·공개 키는 캡처 직후 제거했다. 전체 포트 또는 DB 포트를 공개하는 인바운드 규칙은 만들지 않았다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "security",
+          "lines": [
+            "26-27",
+            "28-30",
+            "44",
+            "45-46"
+          ]
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/cloudshell-security-group.jpg"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/revoke-proof-session.txt"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/security-group.json"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-004",
+      "question": "외부 접속이 다음 중 한 가지 방식으로 검증되는가? (A) 브라우저 http://<퍼블릭IP> 접속 시 페이지 정상 로딩 / (B) GET /health 호출 시 200 및 고정 응답 확인",
+      "mode": "mixed",
+      "slideId": "evq-004",
+      "answer": "평가 방식은 B: 상태 코드와 고정 응답을 함께 검사했다. 실제 재검증 HTTPS 요청은 인증서 검사 생략 옵션 없이 HTTP/2 200·OK를 반환했다. 최초 HTTP 증거도 보존했다. 무료 DNS·Caddy HTTPS는 보너스이며 현재 URL은 서버 정리로 종료됐다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "health",
+          "lines": [
+            "6-10"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "caddy",
+          "lines": [
+            "4-5",
+            "6-10",
+            "11-12"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "https-start",
+          "lines": [
+            "4",
+            "5",
+            "6",
+            "7-9"
+          ]
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/external-http.txt"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/https-local.txt"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/cloudshell-external-https.jpg"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/https-browser.jpg"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-005",
+      "question": "리소스 정리 체크리스트에서 최소 5종(EC2/EBS/EIP/IGW/VPC) 정리 완료를 확인할 수 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-005",
+      "answer": "EC2 terminated · 실습 EBS 없음 · EIP 미생성 및 실습 주소 할당 없음. IGW 분리·삭제와 VPC 삭제 후 실습 목록이 비어 있음을 확인했다. EIP는 삭제했다고 쓰지 않고 미생성으로 구분했다. Subnet·SG·키·IAM 역할도 정리했다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "cleanup",
+          "lines": [
+            "18-22",
+            "23-27",
+            "28-31"
+          ]
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/cleanup.txt"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/recheck/cloudshell-cleanup.jpg"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/cleanup-checklist.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-006",
+      "question": "외부 → IGW → Subnet → EC2로 이어지는 네트워크 흐름을 다이어그램 기준으로 설명할 수 있는가?",
+      "mode": "narrative",
+      "slideId": "evq-006",
+      "answer": "IGW는 VPC와 인터넷을 연결하고, EC2 공용 IPv4가 외부 접속 주소가 된다. SG가 포트를 허용하고 Docker의 포트 매핑과 Nginx 프로세스가 준비돼야 응답한다. 아래는 구현 사실을 설명한 그림이다. 실제 실행 여부는 앞선 원본 증빙으로 확인했다.",
+      "evidence": [
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/architecture.png"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-007",
+      "question": "보안 그룹 규칙을 어떤 기준으로 최소화했는지(허용/미허용 포트) 설명할 수 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-007",
+      "answer": "80은 공용 IP HTTP 검증, 443은 암호화 웹 접속·인증서 검증에 사용했다. 22는 관리 접속이므로 관리자 IPv4 한 주소(/32)만 허용했다. DB 서비스는 만들지 않았으므로 DB 포트를 허용할 이유도 없었다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "security",
+          "lines": [
+            "44",
+            "45-46"
+          ]
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/evidence/security-group.json"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-008",
+      "question": "외부 접속 검증을 A 또는 B 중 무엇으로 선택했고, 그 선택을 위해 무엇을 어떻게 구성했는지 설명할 수 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-008",
+      "answer": "Nginx의 정확한 /health 경로가 200과 OK를 반환하며, Docker가 호스트80에 연결한다. 버튼은 동일 출처에 GET을 보내 5초 제한·상태·본문 검증·실패 안내를 수행한다. Caddy는 호스트443에서 HTTPS를 제공한다. HTTP 검증 경로는 유지했다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "health",
+          "lines": [
+            "1-5",
+            "6-10",
+            "11-12"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "web-start",
+          "lines": [
+            "8-9",
+            "10-11",
+            "12"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "caddy",
+          "lines": [
+            "1-3",
+            "4-5",
+            "6-10"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "homepage",
+          "lines": [
+            "23-27"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "health-request",
+          "lines": [
+            "1-2",
+            "3",
+            "4-6",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "health-result",
+          "lines": [
+            "9",
+            "10",
+            "11-12",
+            "13-16"
+          ]
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/evidence/external-http.txt"
+        },
+        {
+          "type": "visual",
+          "reference": "artifact/evidence/recheck/https-browser.jpg"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-009",
+      "question": "실습 리소스를 추적/정리하기 위해 어떤 기준(태그, 이름 규칙, 체크리스트)을 사용했는지 설명할 수 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-009",
+      "answer": "Assignment=B3-1 · Name=codyssey-b3-1을 공통 식별 기준으로 사용했다. 생성 직후 resources.json에 자원 ID와 연결 ID를 기록했다. 정리는 저장된 ID와 EC2 과제 태그를 확인한 뒤 수행하고, 성공 결과를 별도 기록했다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "journal",
+          "lines": [
+            "1",
+            "5-7",
+            "19",
+            "20-23",
+            "24-25"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "cleanup",
+          "lines": [
+            "1-6",
+            "14-17",
+            "18-22"
+          ]
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/evidence/resources.json"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/cleanup-checklist.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-010",
+      "question": "Public Subnet Route Table의 기본 경로(0.0.0.0/0 → IGW)가 필요한 이유를 설명할 수 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-010",
+      "answer": "VPC 내부 목적지는 더 구체적인 local 경로를 사용한다. 인터넷 목적지에는 0.0.0.0/0 → IGW가 응답·아웃바운드 경로를 제공한다. 테이블을 만들기만 해서는 부족하다. 해당 Subnet에 연결하고 IGW도 VPC에 붙여야 한다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "route",
+          "lines": [
+            "39-40",
+            "41",
+            "42",
+            "43"
+          ]
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/evidence/route-table.json"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-011",
+      "question": "Security Group과 IAM의 책임 범위 차이를 설명하고, 최소 권한이 왜 필요한지 설명할 수 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-011",
+      "answer": "SG는 네트워크 포트·출발지를 판단하고 IAM은 주체의 액션·자원·조건을 판단한다. 실습 역할은 지정 EC2/VPC 작업과 리전, t3.micro 실행으로 범위를 줄였다. 일부 작업의 Resource:*는 남아 있다. 태그만으로 격리한 완전한 최소 권한이라고 주장하지 않는다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "security",
+          "lines": [
+            "45-46"
+          ]
+        },
+        {
+          "type": "code",
+          "codeSourceId": "policy",
+          "lines": [
+            "8-20",
+            "21-33",
+            "34-45",
+            "46-52",
+            "53-57",
+            "58-64"
+          ]
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/infra/deployment-policy.json"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-012",
+      "question": "SSH(22) 또는 DB 포트를 0.0.0.0/0로 열면 안 되는 이유와 대안을 설명할 수 있는가?",
+      "mode": "narrative",
+      "slideId": "evq-012",
+      "answer": "0.0.0.0/0로 열면 누구나 연결·인증 시도·취약점 탐색을 할 수 있다. SSH는 관리자 /32 제한이나 SSM을, DB는 사설망과 애플리케이션 SG 소스 제한을 고려한다. 이번 실습은 SSH 증명이 필요해 /32 제한을 사용했다. SSM·DB 구성은 대안 설명이다.",
+      "evidence": [
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-013",
+      "question": "트러블슈팅에서 가설 → 검증 순서를 유지한 이유와, 로그/근거를 어떻게 활용했는지 설명할 수 있는가?",
+      "mode": "mixed",
+      "slideId": "evq-013",
+      "answer": "첫 SCP 경로 부재는 cloud-init 설치 진행 로그로 점검한 뒤 배포 디렉터리를 준비했다. 직후 curl의 연결 재설정은 Docker Up·Nginx worker·재요청 200을 대조해 준비 지연으로 좁혔다. start-web.sh에 최대10회·2초 간격 재시도를 추가했다. 저장된 readiness-fix.txt의 OK가 수정 후 근거다.",
+      "evidence": [
+        {
+          "type": "code",
+          "codeSourceId": "web-start",
+          "lines": [
+            "5-7",
+            "13-15",
+            "16-17",
+            "18-19"
+          ]
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/server-deployment.txt"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/server-verification.txt"
+        },
+        {
+          "type": "runtime",
+          "reference": "artifact/evidence/readiness-fix.txt"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/troubleshooting.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-014",
+      "question": "외부 접속이 안 될 때, 어떤 순서로 라우팅 → SG → 퍼블릭 IP/DNS → 서버 프로세스/로그를 점검하는지 설명할 수 있는가?",
+      "mode": "narrative",
+      "slideId": "evq-014",
+      "answer": "① Subnet 경로·IGW 연결 → ② SG 포트·CIDR → ③ 공용 IP·DNS → ④ 프로세스·로그. 내부 curl 성공·외부 실패면 경계 설정을, 내부도 실패하면 서버 준비·설정을 조사한다. 한 번에 여러 설정을 바꾸지 않고 가설 하나와 관찰 결과를 연결한다.",
+      "evidence": [
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/troubleshooting.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-015",
+      "question": "IAM 권한이 부족해 작업이 실패했다면, 권한을 무작정 올리지 않고 어떤 방식으로 필요한 최소 범위를 찾아갈지 설명할 수 있는가?",
+      "mode": "narrative",
+      "slideId": "evq-015",
+      "answer": "실패 API, 요청 리전, ARN과 조건을 수집해 실제 역할 정책과 대조한다. SCP·권한 경계·세션 정책의 명시적 Deny가 있으면 Allow 추가로 우회할 수 없다. 필요한 단일 액션과 자원 범위를 좁게 수정한다. 이 슬라이드는 대응 전략이며 신규 오류 재현은 아니다.",
+      "evidence": [
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-016",
+      "question": "트래픽이 늘어 인스턴스를 2대로 늘려야 한다면, 현재 구조에서 무엇이 병목이며 어떤 구성요소(ALB 등)를 추가할지 설명할 수 있는가?",
+      "mode": "narrative",
+      "slideId": "evq-016",
+      "answer": "현재는 단일 EC2의 용량 한계와 단일 장애 지점이 병목이다. ALB·Target Group의 /health 검사, 두 AZ의 EC2/ASG, 동일 배포와 공유 상태를 고려한다. 오른쪽은 확장 가정이다. 추가 서버·ALB·DB를 이번 실습에 실제 생성하지 않았다.",
+      "evidence": [
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        }
+      ]
+    },
+    {
+      "questionId": "EVQ-017",
+      "question": "Billing에 예상치 못한 비용이 찍혔다면, 어떤 리소스부터 의심하고 어떻게 추적/정리할지 설명할 수 있는가?",
+      "mode": "narrative",
+      "slideId": "evq-017",
+      "answer": "EC2 실행·EBS·공용 IPv4·전송량을 먼저 확인하고, 사용했다면 NAT·ALB 등도 조사한다. 태그·ID와 대조해 실습 자원을 정리하고 볼륨·주소가 남았는지 다시 확인한다. 무료 플랜을 확인했지만 최종 Billing 금액은 미확인이다. 청구 반영 지연을 고려해 0원으로 단정하지 않는다.",
+      "evidence": [
+        {
+          "type": "oral",
+          "reference": "artifact/evidence/free-plan.json"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/evidence/remaining-volumes.json"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/evidence/remaining-addresses.json"
+        },
+        {
+          "type": "oral",
+          "reference": "artifact/docs/design-and-operations.md"
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "limitations": [
+    "실제 실행 증거는2026-10-10 기록이며 현재 AWS 실습 자원은 종료·삭제되어 있다.",
+    "서울 리전 요구는 지정 리전 ap-southeast-2 제한에 대한 사용자 승인 예외로 수행했다.",
+    "최초 배포와 증거 보강 재검증은 별도 실행이며 IP·ID를 혼동하지 않는다.",
+    "공통 메인 v2에 로그 보기 패널이 구현되어 있지 않아 별도 로그 버튼을 만들지 않고 실제 원본 스크린샷과 로그 파일을 증거로 보존한다.",
+    "SSM·ALB·추가 EC2·DB는 개선안·대안이며 실제 구축으로 주장하지 않는다.",
+    "Billing 최종 금액은 미확인으로 0원이라고 주장하지 않는다."
+  ]
+}
