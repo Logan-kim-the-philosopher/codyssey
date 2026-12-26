@@ -1086,7 +1086,8 @@
       "kind": "cover",
       "title": "웹사이트를 인터넷에 올려 누구나 쓰게 하기",
       "lead": "B3-1 · AWS 네트워크 · Docker · HTTPS\n실행·정리 당시 원본 증빙과 운영 판단을 17개 평가 질문으로 설명합니다.",
-      "parts": []
+      "parts": [],
+      "points": []
     },
     {
       "id": "evq-001",
@@ -1325,8 +1326,7 @@
       "title": "인터넷 요청은 경로·허용 규칙·프로세스가 함께 맞아야 한다",
       "points": [
         "IGW는 VPC와 인터넷을 연결하고, EC2 공용 IPv4가 외부 접속 주소가 된다.",
-        "SG가 포트를 허용하고 Docker의 포트 매핑과 Nginx 프로세스가 준비돼야 응답한다.",
-        "아래는 구현 사실을 설명한 그림이다. 실제 실행 여부는 앞선 원본 증빙으로 확인했다."
+        "SG가 포트를 허용하고 Docker의 포트 매핑과 Nginx 프로세스가 준비돼야 응답한다."
       ],
       "questions": [
         "EVQ-006"
@@ -1338,7 +1338,7 @@
         "type": "image",
         "file": "images/evq-006.png",
         "alt": "외부 요청이 웹 서버에 도달하는 과정 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": []
     },
@@ -1362,7 +1362,7 @@
         "type": "image",
         "file": "images/evq-007.png",
         "alt": "용도별 최소 포트 선정 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1396,7 +1396,7 @@
         "type": "image",
         "file": "images/evq-008.png",
         "alt": "B 방식 선택과 구현 연결 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1482,7 +1482,7 @@
         "type": "image",
         "file": "images/evq-009.png",
         "alt": "태그와 자원 ID로 추적하기 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1529,7 +1529,7 @@
         "type": "image",
         "file": "images/evq-010.png",
         "alt": "기본 경로가 필요한 이유 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1565,7 +1565,7 @@
         "type": "image",
         "file": "images/evq-011.png",
         "alt": "SG와 IAM의 서로 다른 책임 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1611,7 +1611,7 @@
         "type": "image",
         "file": "images/evq-012.png",
         "alt": "관리·DB 포트를 전 세계에 열지 않기 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": []
     },
@@ -1671,7 +1671,7 @@
         "type": "image",
         "file": "images/evq-014.png",
         "alt": "외부 접속 장애 점검 순서 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": []
     },
@@ -1695,7 +1695,7 @@
         "type": "image",
         "file": "images/evq-015.png",
         "alt": "IAM 실패에서 최소 권한 찾기 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": []
     },
@@ -1719,7 +1719,7 @@
         "type": "image",
         "file": "images/evq-016.png",
         "alt": "단일 서버에서 두 대로 확장한다면 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": []
     },
@@ -1743,7 +1743,7 @@
         "type": "image",
         "file": "images/evq-017.png",
         "alt": "예상 밖 비용을 추적한다면 설명용 이미지",
-        "caption": "구현·운영 원리를 설명한 생성 이미지이며 실제 실행 증빙이 아닙니다."
+        "caption": ""
       },
       "codeTabs": []
     },
@@ -1751,7 +1751,8 @@
       "id": "thanks",
       "kind": "thanks",
       "title": "감사합니다",
-      "lead": "최초 실습·별도 재검증의 원본 기록 보존\n실습 자원 정리 완료 · 발표와 증빙은 계속 공개"
+      "lead": "최초 실습·별도 재검증의 원본 기록 보존\n실습 자원 정리 완료 · 발표와 증빙은 계속 공개",
+      "points": []
     }
   ],
   "evidenceCoverage": [
