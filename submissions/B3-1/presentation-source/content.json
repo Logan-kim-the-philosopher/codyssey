@@ -1109,7 +1109,7 @@
         "type": "image",
         "file": "evidence/cloudshell-route-table.jpg",
         "alt": "2026-10-10 별도 재검증: 실제 Route Table·Subnet 연결·기본 IGW 경로 원본.",
-        "caption": "2026-10-10 별도 재검증: 실제 Route Table·Subnet 연결·기본 IGW 경로 원본."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1155,7 +1155,7 @@
         "type": "image",
         "file": "evidence/cloudshell-docker-health.jpg",
         "alt": "2026-10-10 별도 재검증: 실제 CloudShell SSH와 docker ps·내부 curl 원본.",
-        "caption": "2026-10-10 별도 재검증: 실제 CloudShell SSH와 docker ps·내부 curl 원본."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1214,7 +1214,7 @@
         "type": "image",
         "file": "evidence/cloudshell-security-group.jpg",
         "alt": "2026-10-10 별도 재검증: 임시 CloudShell SSH 규칙 제거 후 실제 인바운드 조회 원본.",
-        "caption": "2026-10-10 별도 재검증: 임시 CloudShell SSH 규칙 제거 후 실제 인바운드 조회 원본."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1250,7 +1250,7 @@
         "type": "image",
         "file": "evidence/cloudshell-external-https.jpg",
         "alt": "2026-10-10 별도 재검증: 외부 CloudShell에서 인증서 검증을 생략하지 않은 HTTPS 요청 원본.",
-        "caption": "2026-10-10 재검증 원본: 3.106.167.194의 HTTPS 응답. 코드 탭의 최초 실습 설정(13.236.1.62)과 별도 실행이며, 재검증 설정도 원본으로 보존했다."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1304,7 +1304,7 @@
         "type": "image",
         "file": "evidence/cloudshell-cleanup.jpg",
         "alt": "2026-10-10 별도 재검증: terminated 및 실습 자원 잔여 없음의 원본 조회.",
-        "caption": "2026-10-10 별도 재검증: terminated 및 실습 자원 잔여 없음의 원본 조회."
+        "caption": ""
       },
       "codeTabs": [
         {
@@ -1635,7 +1635,7 @@
         "type": "image",
         "file": "evidence/cloudshell-docker-health.jpg",
         "alt": "수정 후 실행 결과의 실제 원본 화면. 최초 실패 원문은 보존한 server-deployment.txt:47, 성공은 server-verification.txt:19-27·readiness-fix.txt:1과 대조한다.",
-        "caption": "수정 후 실행 결과의 실제 원본 화면. 최초 실패 원문은 보존한 server-deployment.txt:47, 성공은 server-verification.txt:19-27·readiness-fix.txt:1과 대조한다."
+        "caption": ""
       },
       "codeTabs": [
         {
